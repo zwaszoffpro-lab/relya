@@ -47,7 +47,7 @@
   }
   function lancer(jeu, m) {
     const z = $('#jx-zone'); if (!z) return; z.dataset.m = m || ''; clearInterval(z._t);
-    ({ chrono, memory, assoc, pendu, frise, calcul })[jeu](z, m || '');
+    IMPL[jeu](z, m || '');
   }
 
   /* ----- contre la montre ----- */
@@ -153,5 +153,6 @@
     z._t = setInterval(() => { reste--; const t = $('#jx-t'); if (t) t.textContent = U.fmtTime(Math.max(0, reste)); if (reste <= 0) { clearInterval(z._t); z.innerHTML = ''; fin('calcul', score, z, `${score} calculs justes`); } }, 1000);
   }
 
-  REV.Jeux = { ecran, JEUX };
+  const IMPL = { chrono, memory, assoc, pendu, frise, calcul };
+  REV.Jeux = { ecran, JEUX, IMPL, fin, notions, FRISE };
 })();

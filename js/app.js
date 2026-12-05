@@ -150,13 +150,14 @@
         <a class="btn ghost" href="#classe/chap/${c.id}">Je n'ai pas compris</a>
         ${REV.IA.dispo() ? '<button class="btn ghost" id="b-ia">QCM inédit (IA)</button>' : ''}
       </div>
+      ${REV.Cours.bloc(c)}
       <div class="grid cols-2"><div class="card big fiche"><h3>L'essentiel</h3>${(c.k || []).length ? `<ul>${(c.k || []).map((k) => `<li>${esc(k)}</li>`).join('')}</ul>` : '<p class="note">Voir les notions ci-contre.</p>'}
         <div class="row noprint"><button class="btn sec small" id="b-pad">Copier pour Digipad</button><button class="btn sec small" id="b-dl">Télécharger (.txt)</button><button class="btn sec small" onclick="window.print()">Imprimer</button>${REV.IA.dispo() ? '<button class="btn sec small" id="b-fiche-ia">Fiche détaillée (IA)</button>' : ''}</div>
         <div id="fiche-ia"></div></div>
         <div class="card big"><h3>Notions (${notions.length})</h3>${notions.length ? `<div style="max-height:460px;overflow:auto">${notions.map(([t, d]) => `<div class="jour"><b>${esc(t)}</b><br><span>${esc(d)}</span><br><a class="note" href="#classe/notion/${encodeURIComponent(c.id)}/${encodeURIComponent(t)}">Me l'expliquer autrement</a></div>`).join('')}</div>
           <a class="btn ghost small" href="#flashcards/${m}" style="margin-top:10px">Réviser en flashcards</a>` : '<p class="note">Pas encore de notions détaillées pour ce chapitre : tu peux les demander en cours particulier.</p>'}</div></div>
       <div id="zone"></div>${REV.Notes.bloc(c.id)}`;
-    REV.Notes.brancher(c.id);
+    REV.Notes.brancher(c.id); REV.Cours.brancher(main);
     $('#b-pad').onclick = () => U.copy(REV.Digipad.texteFiche(c, m, n));
     $('#b-dl').onclick = () => U.download(`fiche-${c.t.replace(/[^\w]+/g, '-')}.txt`, REV.Digipad.texteFiche(c, m, n));
     const zone = $('#zone');
@@ -280,7 +281,7 @@
       <div class="card"><h3>Format de l'épreuve</h3><ul>${e.infos.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>
         ${e.sources ? `<p class="note">Sources : ${e.sources.map(([t, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`).join(' · ')}</p>` : ''}
         ${e.verifie ? '' : '<p class="note">Format résumé à titre indicatif : vérifie toujours la notice officielle de l\'année.</p>'}</div>
-      ${pro ? `<div class="card" style="margin-top:12px"><h3>Ce qui a le plus de chances de tomber</h3><p class="note">D'après ${REV.annales.stats(idPro).n} sujets réels (2024-2026). Détails dans <a href="#annales/${idPro}">Annales &amp; pronostics</a>.</p>
+      ${pro ? `<div class="card" style="margin-top:12px"><h3>Ce qui a le plus de chances de tomber</h3><p class="note">D'après ${REV.annales.stats(idPro).n} sujets réels (2023-2026). Détails dans <a href="#annales/${idPro}">Annales &amp; pronostics</a>.</p>
         <p class="note">Les 4 grands blocs (${pro.map((f) => esc(f.nom)).join(', ')}) apparaissent dans ${Math.min(...pro.map((f) => f.proba))} à ${Math.max(...pro.map((f) => f.proba))} % des sujets. Thèmes précis les plus fréquents :</p>
         ${Object.entries(REV.annales.stats(idPro).theme).filter(([t]) => !BP.multi.includes(t)).slice(0, 10).map(([t, v]) => `<div class="hbar"><span class="lbl">${esc(BP.themes[t] || t)}</span>${barre(v)}<span class="val">${v} %</span></div>`).join('')}</div>` : ''}
       <div class="row" style="margin:16px 0">
@@ -306,8 +307,8 @@
     const exLie = REV.examens.find((e) => e.sections.some((s) => s.pronostic === examen));
     main.innerHTML = `<h1>Annales &amp; pronostics</h1>
       <p class="sub">On analyse les sujets des années précédentes pour calculer ce qui tombe le plus souvent, puis on compose des bacs blancs avec ces fréquences.</p>
-      <div class="tabs">${[...Object.keys(A.bases), ...examensPerso].map((x) => `<button data-x="${esc(x)}" class="${x === examen ? 'on' : ''}">${A.bases[x] ? esc(A.bases[x].nom) : esc(x)}</button>`).join('')}<button data-x="__new">+ Autre examen</button></div>
-      ${B ? `<div class="notice">Base intégrée : <b>${st.sujets.filter((s) => s.source !== 'perso').length} sujets réels</b> du ${esc(B.nom.toLowerCase())} (sessions de juin 2024 à 2026 : Métropole, Amérique du Nord, Asie, Centres étrangers, Polynésie), source ${esc(B.source === 'APMEP' ? 'APMEP (énoncés lus et classés par thème)' : 'labolycee.org (titre et notions de chaque exercice)')}. Ajoute d'autres sujets ci-dessous pour affiner la moyenne.</div>` : ''}
+      <div class="tabs">${[...Object.keys(A.bases), ...examensPerso].map((x) => `<button data-x="${esc(x)}" class="${x === examen ? 'on' : ''}">${A.bases[x] ? esc(A.bases[x].nom) : esc(x)}</button>`).join('')}<button data-x="__new">+ Autre examen</button><button data-x="__sujets">Sujets de philosophie</button></div>
+      ${B ? `<div class="notice">Base intégrée : <b>${st.sujets.filter((s) => s.source !== 'perso').length} sujets réels</b> du ${esc(B.nom.toLowerCase())} (sessions 2023 à 2026, juin, septembre et novembre), source ${esc(B.source === 'APMEP' ? 'APMEP (énoncés lus et classés par thème)' : 'labolycee.org (titre et notions de chaque exercice)')}. Ajoute d'autres sujets ci-dessous pour affiner la moyenne.</div>` : ''}
       ${st.n ? `
       <div class="grid wide" style="margin-top:12px">
         <div class="card"><h3>Types d'exercices (% des sujets)</h3>${Object.entries(st.famille).map(([f, v]) => `<div class="hbar"><span class="lbl">${esc((A.familles[f] || { nom: f }).nom)}</span>${barre(v)}<span class="val">${v} %</span></div>`).join('')}</div>
@@ -328,6 +329,7 @@
         <div id="an-ia-zone"></div></div>
       <h2>Où trouver les sujets</h2><ul>${A.liens.map(([t, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join('')}</ul>`;
     $$('[data-x]').forEach((b) => (b.onclick = () => {
+      if (b.dataset.x === '__sujets') return go('sujets');
       if (b.dataset.x === '__new') { U.demander('Nom de l\'examen ou concours (ex : Bac SES, Geipi Polytech, CCINP maths) :').then((n) => { if (n && n.trim()) { S.d.annalesPerso.push({ examen: n.trim(), annee: '', lieu: '(exemple à supprimer)', exos: [] }); S.save(); go('annales/' + encodeURIComponent(n.trim())); } }); return; }
       go('annales/' + encodeURIComponent(b.dataset.x));
     }));
@@ -512,6 +514,7 @@
       case 'notes': return REV.Apprendre.ecranNotes(main);
       case 'formulaires': return REV.Apprendre.ecranFormulaires(main);
       case 'methode': return REV.Apprendre.ecranMethode(main);
+      case 'sujets': return REV.Apprendre.ecranSujets(main);
       case 'examens': return ecranExamens(a === 'tous');
       case 'examen': return ecranExamen(a);
       case 'annales': return ecranAnnales(a || 'bac_maths');

@@ -14,7 +14,7 @@ REV.examens = [
     infos: ['4 h, coefficient 16, calculatrice en mode examen.', 'Généralement 4 exercices indépendants (parfois un Vrai/Faux ou QCM multi-thèmes).', 'Le bac blanc ci-dessous est composé à partir des fréquences réelles observées dans les annales (onglet « Annales & pronostics »).'],
     sections: [{ pronostic: 'bac_maths', nq: 4 }], sources: [['APMEP – annales', 'https://www.apmep.fr/Annales-Terminale-Generale']] },
   { id: 'bac_pc', nom: 'Bac — Spécialité physique-chimie', niveaux: ['tle'], mat: 'pc', type: 'Bac', duree: 210, calc: true,
-    infos: ['Épreuve écrite de 3 h 30 (+ épreuve pratique ECE), calculatrice en mode examen.', 'Généralement 3 exercices indépendants mêlant chimie et physique (barème variable selon les exercices).', 'Le bac blanc ci-dessous est composé à partir des fréquences réelles de 29 sujets 2024-2026 (onglet « Annales & pronostics »).'],
+    infos: ['Épreuve écrite de 3 h 30 (+ épreuve pratique ECE), calculatrice en mode examen.', 'Généralement 3 exercices indépendants mêlant chimie et physique (barème variable selon les exercices).', 'Le bac blanc ci-dessous est composé à partir des fréquences réelles des sujets 2023-2026 (onglet « Annales & pronostics »).'],
     sections: [{ pronostic: 'bac_pc', nq: 5 }], sources: [['Labolycee – sujets et corrigés', 'https://labolycee.org/sujets']], verifie: true },
   { id: 'bac_svt', nom: 'Bac — Spécialité SVT', niveaux: ['tle'], mat: 'svt', type: 'Bac', duree: 210, calc: false,
     infos: ['3 h 30 : un exercice de restitution de connaissances et un exercice d\'analyse de documents (+ ECE).', 'Ici : entraînement aux connaissances ; l\'exercice sur documents se travaille avec le mode IA ou les annales.'],

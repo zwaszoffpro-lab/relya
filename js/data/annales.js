@@ -46,7 +46,28 @@ REV.annales = {
 2025;Polynésie J2;probas_cond+suites+recurrence+python;ln+limites_fonctions+convexite;geometrie_espace;vrai_faux+denombrement+integrales+equa_diff+suites+exp
 2024;Métropole J1;vrai_faux+exp+equa_diff+limites_fonctions+suites;probas_cond+binomiale+va_somme_esperance;geometrie_espace;ln+convexite+limites_fonctions+continuite_TVI+integrales
 2024;Métropole J2;probas_cond+binomiale+va_somme_esperance;suites+recurrence+python+equa_diff+exp;ln+convexite+limites_fonctions+continuite_TVI;vrai_faux+geometrie_espace
-2024;Polynésie J2;probas_cond+binomiale;qcm+equa_diff+integrales+ln+denombrement;suites+recurrence+ln+python;geometrie_espace`,
+2024;Polynésie J2;probas_cond+binomiale;qcm+equa_diff+integrales+ln+denombrement;suites+recurrence+ln+python;geometrie_espace
+2024;Amérique du Nord J1;probas_cond+binomiale;geometrie_espace+qcm;ln+convexite+limites_fonctions+continuite_TVI;integrales+suites+python
+2024;Amérique du Nord J2;probas_cond+binomiale;geometrie_espace;suites+recurrence+python+ln;ln+integrales
+2024;Asie J1;exp+convexite+integrales;geometrie_espace;probas_cond+binomiale;vrai_faux+suites+python+integrales
+2024;Asie J2;ln+convexite+suites+recurrence;probas_cond+suites+python;vrai_faux+suites+convexite+denombrement+equa_diff;geometrie_espace
+2024;Centres étrangers J1;probas_cond;exp+suites+recurrence+python+ln;equa_diff+exp+trigo+integrales;geometrie_espace
+2024;Centres étrangers J2;denombrement+va_somme_esperance;exp+limites_fonctions+convexite+continuite_TVI;geometrie_espace;suites+recurrence+python
+2024;Polynésie J1;vrai_faux+geometrie_espace;equa_diff+exp+integrales;binomiale+probas_cond;suites+recurrence+python
+2024;Polynésie septembre;probas_cond+binomiale+va_somme_esperance;vrai_faux+exp+limites_fonctions+equa_diff+integrales;suites+recurrence+python;geometrie_espace
+2024;Métropole septembre J1;geometrie_espace;integrales+ln+continuite_TVI;vrai_faux+suites
+2024;Amérique du Sud J1 (novembre);equa_diff+exp+continuite_TVI+python;probas_cond+binomiale;vrai_faux+suites+integrales+ln;geometrie_espace
+2024;Amérique du Sud J2 (novembre);probas_cond+binomiale+python;vrai_faux+suites+equa_diff;exp+integrales+limites_fonctions;geometrie_espace
+2025;Métropole septembre J1;equa_diff+exp+integrales;geometrie_espace;suites+recurrence+python+limites_fonctions;vrai_faux+denombrement+probas_cond+binomiale+va_somme_esperance
+2025;Métropole septembre J2;probas_cond+binomiale+suites+recurrence;vrai_faux+denombrement+trigo+ln+equa_diff+convexite;ln+python;geometrie_espace
+2025;Asie septembre J1;vrai_faux+exp+equa_diff+convexite+continuite_TVI+integrales;geometrie_espace;binomiale+va_somme_esperance;probas_cond+suites+recurrence
+2025;Polynésie septembre J1;probas_cond+binomiale+va_somme_esperance;equa_diff+convexite+limites_fonctions;suites+recurrence+python+ln;vrai_faux+integrales+ln+denombrement+geometrie_espace
+2026;Métropole septembre J1;probas_cond+binomiale+va_somme_esperance;suites+recurrence+python;vrai_faux+geometrie_espace;equa_diff+exp+continuite_TVI+integrales
+2026;Métropole septembre J2 (date à vérifier);binomiale+probas_cond+suites+recurrence+python;exp+limites_fonctions+continuite_TVI+integrales;vrai_faux+equa_diff+integrales+trigo+ln+suites+binomiale;geometrie_espace
+2026;Amérique du Sud J1 (novembre);probas_cond+binomiale+va_somme_esperance;geometrie_espace;qcm+convexite+denombrement+suites+python+equa_diff;ln+integrales+suites+recurrence+continuite_TVI
+2026;Amérique du Sud J2 (novembre);denombrement+probas_cond+binomiale+va_somme_esperance;suites+recurrence+ln+python;exp+ln+limites_fonctions+integrales+convexite;qcm+geometrie_espace
+2023;Métropole J1 (mars);qcm+probas_cond+binomiale;ln+limites_fonctions+continuite_TVI;suites+recurrence+python+exp;geometrie_espace
+2023;Métropole septembre J1;qcm+exp+suites+python;geometrie_espace;probas_cond+binomiale;exp+ln+convexite+continuite_TVI+limites_fonctions`,
   liens: [
     ['APMEP – annales Terminale spécialité (sujets + corrigés)', 'https://www.apmep.fr/Annales-Terminale-Generale'],
     ['Éduscol / education.gouv – épreuve anticipée de maths', 'https://www.education.gouv.fr/reussir-au-lycee/epreuve-anticipee-de-mathematiques-en-classe-de-premiere-450607'],
@@ -107,7 +128,20 @@ REV.annales.pc = {
 2024;Métropole J1;acide_base+chimie_orga;optique+ondes;mecanique
 2024;Métropole J2;mecanique+ondes+python;chimie_orga+acide_base;oxydoreduction
 2024;Polynésie J1;acide_base+titrage+spectro+cinetique+python;mecanique;optique
-2024;Polynésie J2;cinetique+titrage;satellites;ondes`,
+2024;Polynésie J2;cinetique+titrage;satellites;ondes
+2023;Amérique du Nord J1;mecanique+electricite+python;spectro+titrage;acide_base
+2023;Amérique du Nord J2;mecanique+thermo+ondes;chimie_orga+cinetique+titrage;spectro+acide_base
+2023;Asie J1;satellites+optique+ondes;cinetique+titrage;equilibre+spectro
+2023;Asie J2;acide_base+titrage+oxydoreduction+cinetique;mecanique;mecanique+electricite
+2023;Métropole J1 (mars);satellites+optique+ondes;chimie_orga+spectro;acide_base+spectro
+2023;Métropole J2 (mars);acide_base+titrage+spectro+oxydoreduction+cinetique;mecanique;electricite+python
+2023;Polynésie J1;oxydoreduction+chimie_orga+titrage;ondes+electricite+mecanique;thermo+ondes
+2023;Polynésie J2;acide_base+cinetique+spectro;electricite+ondes;mecanique+electricite
+2023;Polynésie septembre;electricite+mecanique;equilibre+acide_base;titrage+acide_base
+2023;Métropole septembre J1;optique+ondes;titrage;chimie_orga
+2023;Métropole septembre J2;acide_base+titrage;satellites+optique+python;mecanique+electricite
+2023;Centres étrangers J1;acide_base+titrage+spectro+cinetique;satellites;thermo
+2023;Centres étrangers J2;mecanique+python;spectro+cinetique;chimie_orga+spectro+equilibre`,
 };
 REV.annales.liens.push(['Labolycee – sujets et corrigés de physique-chimie', 'https://labolycee.org/sujets']);
 

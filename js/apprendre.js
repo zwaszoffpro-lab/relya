@@ -142,5 +142,47 @@
   }
   $('#calc-btn').onclick = ouvrirCalc;
 
-  REV.Apprendre = { ecranErreurs, ecranNotes, ecranDefi, ecranFormulaires, ecranMethode, ouvrirCalc };
+
+  /* ===== SUJETS DE PHILOSOPHIE TOMBÉS AU BAC (énoncés vérifiés dans la presse et sur des sites de révision) ===== */
+  const SUJETS_PHILO = [
+    { annee: 2026, session: 'Métropole, voie générale', sujets: ['Avons-nous la maîtrise de nos paroles ?', 'Peut-on être heureux quand les autres ne le sont pas ?'], texte: 'Nietzsche, Humain, trop humain (1878)' },
+    { annee: 2026, session: 'Métropole, voie technologique', sujets: ['Débattre, est-ce chercher la vérité ?', 'La technique peut-elle être mauvaise ?'], texte: 'Paul Ricœur, Le Juste (1995)' },
+    { annee: 2025, session: 'Voie générale (liste publiée par le SNES)', sujets: ['Notre avenir dépend-il de la technique ?', 'La vérité est-elle toujours convaincante ?'], texte: null },
+    { annee: 2024, session: 'Métropole, voie générale', sujets: ['La science peut-elle satisfaire notre besoin de vérité ?'], texte: 'Simone Weil, La Condition ouvrière (1943)' },
+    { annee: 2023, session: 'Métropole, voie générale', sujets: ['Le bonheur est-il affaire de raison ?'], texte: null },
+    { annee: 2022, session: 'Métropole, voie générale', sujets: ['Les pratiques artistiques transforment-elles le monde ?'], texte: null },
+    { annee: 2022, session: 'Voie technologique', sujets: ['La liberté consiste-t-elle à n\'obéir à personne ?', 'Est-il juste de défendre ses droits par tous les moyens ?'], texte: null },
+  ];
+  /* notions du programme reconnues dans l'énoncé → chapitre de philo à relire */
+  const NOTIONS_PHILO = [['bonheur|heureux', 'Le bonheur'], ['liberté|libre|obéir', 'La liberté'], ['vérité|convaincant|science', 'La vérité'], ['conscience|paroles|langage|débattre', 'Le langage'],
+    ['technique|avenir', 'L\'art, la technique'], ['art|artistique', 'L\'art, la technique'], ['juste|droits|justice|état', 'L\'État, la justice'], ['raison', 'La vérité, la raison']];
+  function ecranSujets(main) {
+    const tous = SUJETS_PHILO.flatMap((x) => x.sujets.map((q) => ({ ...x, q })));
+    main.innerHTML = `<div class="page-head"><h1>Sujets de philosophie</h1><p class="sub" style="margin:0">De vrais sujets de dissertation tombés au bac. Choisis-en un, prépare-le comme le jour J (problématique, plan, exemples), puis compare avec la méthode ou fais corriger ton plan.</p></div>
+      <div class="grid wide">${tous.map((x, i) => `<div class="card click" data-s="${i}"><span class="tag">${x.annee} · ${esc(x.session)}</span><h3 style="margin:8px 0 0;font-family:var(--serif)">${esc(x.q)}</h3></div>`).join('')}</div>
+      <h2>Textes à expliquer</h2><ul>${SUJETS_PHILO.filter((x) => x.texte).map((x) => `<li>${x.annee}, ${esc(x.session)} : ${esc(x.texte)}</li>`).join('')}</ul>
+      <p class="note">Sources : sujets relevés dans la presse et les sites de révision (L'Étudiant, Digischool, SNES). Les sujets officiels complets sont publiés par le ministère sur eduscol.education.fr.</p><div id="zone"></div>`;
+    $$('[data-s]', main).forEach((c) => (c.onclick = () => entrainer($('#zone', main), tous[+c.dataset.s])));
+  }
+  function entrainer(z, x) {
+    const n = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const liens = [...new Set(NOTIONS_PHILO.filter(([re]) => new RegExp(n(re)).test(n(x.q))).map(([, t]) => t))];
+    const chs = REV.chapitres('philo', 'tle'); const methode = chs.find((c) => c.t.startsWith('Méthode'));
+    z.innerHTML = `<div class="card big" style="margin-top:18px"><span class="tag">${x.annee} · ${esc(x.session)}</span><h2 style="margin:8px 0">${esc(x.q)}</h2>
+      <ol class="note"><li>Définis chaque mot important du sujet et repère ce que la question présuppose.</li><li>Formule le problème : pourquoi deux réponses opposées sont-elles défendables ?</li><li>Construis un plan en 2 ou 3 parties qui progresse, avec un argument, un exemple et une référence par sous-partie.</li></ol>
+      ${liens.length ? `<p>Chapitres à relire : ${liens.map((t) => { const c = chs.find((y) => y.t.startsWith(t)); return c ? `<a href="#chap/${c.id}">${esc(c.t)}</a>` : ''; }).filter(Boolean).join(' · ')}${methode ? ` · <a href="#chap/${methode.id}">Méthode de la dissertation</a>` : ''}</p>` : ''}
+      <label class="note">Ton introduction et ton plan</label><textarea id="sj-txt" style="min-height:220px" placeholder="Accroche…&#10;Définitions…&#10;Problématique…&#10;I. …&#10;II. …&#10;III. …"></textarea>
+      <div class="row" style="margin-top:8px"><button class="btn sec" id="sj-chrono">Lancer 45 min de préparation</button>${REV.IA.dispo() ? '<button class="btn" id="sj-ia">Faire corriger mon plan</button>' : '<a class="note" href="#ia">Ajoute une clé IA pour faire corriger ton plan</a>'}<span class="timer" id="sj-t" hidden></span></div><div id="sj-res"></div></div>`;
+    const cle = 'sujet:' + x.q; try { $('#sj-txt', z).value = localStorage.getItem(U.cle(cle)) || ''; } catch { /* rien */ }
+    $('#sj-txt', z).oninput = (e) => { try { localStorage.setItem(U.cle(cle), e.target.value); } catch { /* rien */ } };
+    $('#sj-chrono', z).onclick = () => { let r = 45 * 60; const t = $('#sj-t', z); t.hidden = false; clearInterval(z._t); z._t = setInterval(() => { r--; if (!document.body.contains(t)) return clearInterval(z._t); t.textContent = U.fmtTime(Math.max(0, r)); if (r <= 0) { clearInterval(z._t); U.toast('45 minutes : le temps de préparation est écoulé.'); } }, 1000); };
+    if ($('#sj-ia', z)) $('#sj-ia', z).onclick = async () => {
+      const r = $('#sj-res', z); r.innerHTML = '<p class="note">Correction en cours…</p>';
+      try { const t = await REV.IA.corriger({ matiere: 'Philosophie', niveau: 'Terminale', consigne: `Dissertation : ${x.q} (évalue l'introduction et le plan : problématique, progression, arguments, exemples)`, copie: $('#sj-txt', z).value });
+        r.innerHTML = `<div class="feedback md">${U.md(t)}</div>`; } catch (e) { r.innerHTML = `<div class="notice">Erreur : ${esc(e.message)}</div>`; }
+    };
+    z.scrollIntoView({ behavior: 'smooth' });
+  }
+
+  REV.Apprendre = { ecranSujets, ecranErreurs, ecranNotes, ecranDefi, ecranFormulaires, ecranMethode, ouvrirCalc };
 })();
