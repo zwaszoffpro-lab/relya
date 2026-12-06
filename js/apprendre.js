@@ -143,42 +143,50 @@
   $('#calc-btn').onclick = ouvrirCalc;
 
 
-  /* ===== SUJETS DE PHILOSOPHIE TOMBÉS AU BAC (énoncés vérifiés dans la presse et sur des sites de révision) ===== */
-  const SUJETS_PHILO = [
-    { annee: 2026, session: 'Métropole, voie générale', sujets: ['Avons-nous la maîtrise de nos paroles ?', 'Peut-on être heureux quand les autres ne le sont pas ?'], texte: 'Nietzsche, Humain, trop humain (1878)' },
-    { annee: 2026, session: 'Métropole, voie technologique', sujets: ['Débattre, est-ce chercher la vérité ?', 'La technique peut-elle être mauvaise ?'], texte: 'Paul Ricœur, Le Juste (1995)' },
-    { annee: 2025, session: 'Voie générale (liste publiée par le SNES)', sujets: ['Notre avenir dépend-il de la technique ?', 'La vérité est-elle toujours convaincante ?'], texte: null },
-    { annee: 2024, session: 'Métropole, voie générale', sujets: ['La science peut-elle satisfaire notre besoin de vérité ?'], texte: 'Simone Weil, La Condition ouvrière (1943)' },
-    { annee: 2023, session: 'Métropole, voie générale', sujets: ['Le bonheur est-il affaire de raison ?'], texte: null },
-    { annee: 2022, session: 'Métropole, voie générale', sujets: ['Les pratiques artistiques transforment-elles le monde ?'], texte: null },
-    { annee: 2022, session: 'Voie technologique', sujets: ['La liberté consiste-t-elle à n\'obéir à personne ?', 'Est-il juste de défendre ses droits par tous les moyens ?'], texte: null },
-  ];
-  /* notions du programme reconnues dans l'énoncé → chapitre de philo à relire */
-  const NOTIONS_PHILO = [['bonheur|heureux', 'Le bonheur'], ['liberté|libre|obéir', 'La liberté'], ['vérité|convaincant|science', 'La vérité'], ['conscience|paroles|langage|débattre', 'Le langage'],
-    ['technique|avenir', 'L\'art, la technique'], ['art|artistique', 'L\'art, la technique'], ['juste|droits|justice|état', 'L\'État, la justice'], ['raison', 'La vérité, la raison']];
-  function ecranSujets(main) {
-    const tous = SUJETS_PHILO.flatMap((x) => x.sujets.map((q) => ({ ...x, q })));
-    main.innerHTML = `<div class="page-head"><h1>Sujets de philosophie</h1><p class="sub" style="margin:0">De vrais sujets de dissertation tombés au bac. Choisis-en un, prépare-le comme le jour J (problématique, plan, exemples), puis compare avec la méthode ou fais corriger ton plan.</p></div>
-      <div class="grid wide">${tous.map((x, i) => `<div class="card click" data-s="${i}"><span class="tag">${x.annee} · ${esc(x.session)}</span><h3 style="margin:8px 0 0;font-family:var(--serif)">${esc(x.q)}</h3></div>`).join('')}</div>
-      <h2>Textes à expliquer</h2><ul>${SUJETS_PHILO.filter((x) => x.texte).map((x) => `<li>${x.annee}, ${esc(x.session)} : ${esc(x.texte)}</li>`).join('')}</ul>
-      <p class="note">Sources : sujets relevés dans la presse et les sites de révision (L'Étudiant, Digischool, SNES). Les sujets officiels complets sont publiés par le ministère sur eduscol.education.fr.</p><div id="zone"></div>`;
-    $$('[data-s]', main).forEach((c) => (c.onclick = () => entrainer($('#zone', main), tous[+c.dataset.s])));
+  /* ===== SUJETS RÉELS DU BAC (philo, SES, SVT, français) : données dans js/data/sujets_bac.js ===== */
+  const CONSEILS = {
+    'Dissertation|philo': { duree: 45, plan: 'Accroche…\nDéfinitions…\nProblématique…\nI. …\nII. …\nIII. …', etapes: ['Définis chaque mot important du sujet et repère ce que la question présuppose.', 'Formule le problème : pourquoi deux réponses opposées sont-elles défendables ?', 'Construis un plan en 2 ou 3 parties qui progresse, avec un argument, un exemple et une référence par sous-partie.'] },
+    'Explication de texte|philo': { duree: 45, plan: 'Thèse du texte…\nProblème…\nMouvements du texte (lignes)…\n1. …\n2. …\n3. …\nIntérêt philosophique…', etapes: ['Lis le texte trois fois et formule sa thèse en une phrase.', 'Découpe-le en mouvements (avec les numéros de lignes) et dis ce que fait chacun.', 'Explique chaque idée avec des exemples et confronte-la à un autre auteur.'] },
+    'Dissertation|ses': { duree: 60, plan: 'Accroche et définitions…\nProblématique…\nI. … (documents mobilisés : …)\nII. …\nConclusion…', etapes: ['Définis les notions du sujet avec le vocabulaire du programme.', 'Repère dans chaque document une ou deux informations chiffrées utiles.', 'Construis 2 ou 3 parties ; chaque paragraphe suit le schéma : idée, explication, illustration (document ou connaissance).'] },
+    'Épreuve composée, partie 3|ses': { duree: 40, plan: 'Introduction (définitions, annonce)…\nParagraphe 1 : idée / explication / document…\nParagraphe 2 : …\nParagraphe 3 : …\nConclusion…', etapes: ['Définis les termes de la consigne.', 'Trouve 2 ou 3 idées, une par paragraphe.', 'Chaque paragraphe : affirmation, explication (mécanisme), illustration chiffrée tirée d\'un document.'] },
+    'Exercice 1 (texte argumenté)|svt': { duree: 40, plan: 'Introduction (problème posé)…\nI. … (expérience / observation)…\nII. …\nSchéma bilan…\nConclusion…', etapes: ['Reformule la question en problème scientifique.', 'Liste les connaissances du cours à mobiliser, avec une expérience ou un exemple pour chacune.', 'Rédige un texte structuré et termine par un schéma bilan.'] },
+    'Exercice 2 (raisonnement sur documents)|svt': { duree: 50, plan: 'Problème…\nDoc 1 : je vois… or je sais… donc…\nDoc 2 : …\nSynthèse…', etapes: ['Pour chaque document : « je vois que… or je sais que… donc… ».', 'Relie les déductions entre elles pour répondre au problème.', 'Fais une synthèse courte, éventuellement un schéma.'] },
+    'Commentaire|francais': { duree: 60, plan: 'Accroche, présentation (auteur, œuvre, contexte)…\nProjet de lecture…\nI. … (procédés + citations)\nII. …\nConclusion…', etapes: ['Situe le texte dans l\'objet d\'étude et trouve un projet de lecture.', 'Repère les procédés (énonciation, images, rythme, registres) et ce qu\'ils produisent.', 'Construis 2 ou 3 axes avec citations analysées, pas paraphrasées.'] },
+    'Dissertation|francais': { duree: 60, plan: 'Accroche…\nAnalyse du sujet et de la citation…\nProblématique…\nI. … (exemples précis de l\'œuvre)\nII. …\nIII. …\nConclusion…', etapes: ['Analyse les mots-clés et la citation éventuelle : que présuppose le sujet ?', 'Cherche dans l\'œuvre et le parcours des exemples précis (scènes, vers, passages).', 'Plan dialectique ou thématique ; chaque sous-partie s\'appuie sur un exemple analysé.'] },
+  };
+  function ecranSujets(main, filtre) {
+    const D = REV.sujetsBac; const m = filtre && D.matieres[filtre] ? filtre : (main._m || 'philo'); main._m = m;
+    const liste = D.liste.filter((x) => x.m === m);
+    const annees = [...new Set(liste.map((x) => x.annee))].sort((a, b) => b - a);
+    main.innerHTML = `<div class="page-head"><h1>Sujets du bac</h1><p class="sub" style="margin:0">De vrais sujets tombés au bac général, recopiés depuis les PDF officiels du ministère. Choisis-en un et prépare-le comme le jour J.</p></div>
+      <div class="tabs" id="sj-tabs">${Object.entries(D.matieres).map(([k, v]) => `<button data-m="${k}" class="${k === m ? 'on' : ''}">${v} <span class="note">${D.liste.filter((x) => x.m === k).length}</span></button>`).join('')}</div>
+      ${annees.map((a) => `<h2>${a}</h2><div class="grid wide">${liste.map((x, i) => x.annee === a ? `<div class="card click" data-s="${i}"><span class="tag">${esc(x.centre)} · ${esc(x.type)}</span>${x.oeuvre ? `<p class="note" style="margin:6px 0 0">${esc(x.oeuvre)}</p>` : ''}<h3 style="margin:8px 0 0;font-family:var(--serif);font-size:1.05rem">${esc(x.q)}</h3></div>` : '').join('')}</div>`).join('')}
+      <p class="note">Source : <a href="${D.source}" target="_blank" rel="noopener">annales officielles sur éduscol</a> (codes ${esc([...new Set(liste.map((x) => x.code).filter(Boolean))].slice(0, 3).join(', '))}…). ${liste.some((x) => x.presse) ? 'Les sujets sans code ont été relevés dans la presse.' : ''}</p><div id="zone"></div>`;
+    $$('#sj-tabs button', main).forEach((b) => (b.onclick = () => ecranSujets(main, b.dataset.m)));
+    $$('[data-s]', main).forEach((c) => (c.onclick = () => entrainer($('#zone', main), liste[+c.dataset.s])));
   }
   function entrainer(z, x) {
+    const D = REV.sujetsBac;
     const n = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-    const liens = [...new Set(NOTIONS_PHILO.filter(([re]) => new RegExp(n(re)).test(n(x.q))).map(([, t]) => t))];
-    const chs = REV.chapitres('philo', 'tle'); const methode = chs.find((c) => c.t.startsWith('Méthode'));
-    z.innerHTML = `<div class="card big" style="margin-top:18px"><span class="tag">${x.annee} · ${esc(x.session)}</span><h2 style="margin:8px 0">${esc(x.q)}</h2>
-      <ol class="note"><li>Définis chaque mot important du sujet et repère ce que la question présuppose.</li><li>Formule le problème : pourquoi deux réponses opposées sont-elles défendables ?</li><li>Construis un plan en 2 ou 3 parties qui progresse, avec un argument, un exemple et une référence par sous-partie.</li></ol>
-      ${liens.length ? `<p>Chapitres à relire : ${liens.map((t) => { const c = chs.find((y) => y.t.startsWith(t)); return c ? `<a href="#chap/${c.id}">${esc(c.t)}</a>` : ''; }).filter(Boolean).join(' · ')}${methode ? ` · <a href="#chap/${methode.id}">Méthode de la dissertation</a>` : ''}</p>` : ''}
-      <label class="note">Ton introduction et ton plan</label><textarea id="sj-txt" style="min-height:220px" placeholder="Accroche…&#10;Définitions…&#10;Problématique…&#10;I. …&#10;II. …&#10;III. …"></textarea>
-      <div class="row" style="margin-top:8px"><button class="btn sec" id="sj-chrono">Lancer 45 min de préparation</button>${REV.IA.dispo() ? '<button class="btn" id="sj-ia">Faire corriger mon plan</button>' : '<a class="note" href="#ia">Ajoute une clé IA pour faire corriger ton plan</a>'}<span class="timer" id="sj-t" hidden></span></div><div id="sj-res"></div></div>`;
+    const chs = REV.chapitres(x.m, D.niveau[x.m]);
+    const titres = [...new Set((D.liens[x.m] || []).filter(([re]) => new RegExp(n(re)).test(n(x.q))).map(([, t]) => t))];
+    const methode = chs.find((c) => c.t.startsWith('Méthode') && (x.m !== 'francais' || c.t.includes(x.type === 'Commentaire' ? 'commentaire' : 'dissertation')));
+    const liens = titres.map((t) => chs.find((c) => c.t.startsWith(t))).concat(methode ? [methode] : []).filter((c, i, a) => c && a.indexOf(c) === i);
+    const C = CONSEILS[x.type + '|' + x.m] || CONSEILS['Dissertation|philo'];
+    z.innerHTML = `<div class="card big" style="margin-top:18px"><span class="tag">${x.annee} · ${esc(x.centre)} · ${esc(x.type)}</span>
+      ${x.objet ? `<p class="note" style="margin:6px 0 0">Objet d'étude : ${esc(x.objet)}${x.parcours ? ' · Parcours : ' + esc(x.parcours) : ''}</p>` : ''}
+      <h2 style="margin:8px 0;font-family:var(--serif)">${esc(x.q)}</h2>
+      <ol class="note">${C.etapes.map((e) => `<li>${esc(e)}</li>`).join('')}</ol>
+      ${liens.length ? `<p>À relire : ${liens.map((c) => `<a href="#chap/${c.id}">${esc(c.t)}</a>`).join(' · ')}</p>` : ''}
+      ${x.code ? `<p class="note">Le sujet complet (avec ${(x.m === 'philo' && x.texte) || x.type === 'Commentaire' ? 'le texte' : x.m === 'francais' ? 'les consignes' : 'les documents'}) est dans le PDF officiel ${esc(x.code)} sur <a href="${D.source}" target="_blank" rel="noopener">éduscol</a>.</p>` : ''}
+      <label class="note">Ta préparation</label><textarea id="sj-txt" style="min-height:220px" placeholder="${esc(C.plan).replace(/\n/g, '&#10;')}"></textarea>
+      <div class="row" style="margin-top:8px"><button class="btn sec" id="sj-chrono">Lancer ${C.duree} min de préparation</button>${REV.IA.dispo() ? '<button class="btn" id="sj-ia">Faire corriger ma préparation</button>' : '<a class="note" href="#ia">Ajoute une clé IA pour faire corriger ta préparation</a>'}<span class="timer" id="sj-t" hidden></span></div><div id="sj-res"></div></div>`;
     const cle = 'sujet:' + x.q; try { $('#sj-txt', z).value = localStorage.getItem(U.cle(cle)) || ''; } catch { /* rien */ }
     $('#sj-txt', z).oninput = (e) => { try { localStorage.setItem(U.cle(cle), e.target.value); } catch { /* rien */ } };
-    $('#sj-chrono', z).onclick = () => { let r = 45 * 60; const t = $('#sj-t', z); t.hidden = false; clearInterval(z._t); z._t = setInterval(() => { r--; if (!document.body.contains(t)) return clearInterval(z._t); t.textContent = U.fmtTime(Math.max(0, r)); if (r <= 0) { clearInterval(z._t); U.toast('45 minutes : le temps de préparation est écoulé.'); } }, 1000); };
+    $('#sj-chrono', z).onclick = () => { let r = C.duree * 60; const t = $('#sj-t', z); t.hidden = false; clearInterval(z._t); z._t = setInterval(() => { r--; if (!document.body.contains(t)) return clearInterval(z._t); t.textContent = U.fmtTime(Math.max(0, r)); if (r <= 0) { clearInterval(z._t); U.toast(`${C.duree} minutes : le temps de préparation est écoulé.`); } }, 1000); };
     if ($('#sj-ia', z)) $('#sj-ia', z).onclick = async () => {
       const r = $('#sj-res', z); r.innerHTML = '<p class="note">Correction en cours…</p>';
-      try { const t = await REV.IA.corriger({ matiere: 'Philosophie', niveau: 'Terminale', consigne: `Dissertation : ${x.q} (évalue l'introduction et le plan : problématique, progression, arguments, exemples)`, copie: $('#sj-txt', z).value });
+      try { const t = await REV.IA.corriger({ matiere: D.matieres[x.m], niveau: D.niveau[x.m] === '1re' ? 'Première' : 'Terminale', consigne: `${x.type} : ${x.q}${x.oeuvre ? ' (œuvre : ' + x.oeuvre + ')' : ''} — évalue la préparation (problématique, plan, arguments, exemples) selon les attentes du bac`, copie: $('#sj-txt', z).value });
         r.innerHTML = `<div class="feedback md">${U.md(t)}</div>`; } catch (e) { r.innerHTML = `<div class="notice">Erreur : ${esc(e.message)}</div>`; }
     };
     z.scrollIntoView({ behavior: 'smooth' });

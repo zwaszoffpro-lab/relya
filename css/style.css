@@ -269,3 +269,25 @@ th{color:var(--muted);font-weight:700;font-size:13px;text-transform:uppercase;le
 
 body.connexion #sidebar,body.connexion #tabbar{display:none}
 body.connexion #main{margin:0 auto}
+
+/* ===== Symboles mathématiques tracés à la main (js/symboles.js) ===== */
+.symw{display:inline-block;white-space:nowrap;line-height:1}
+.sym{height:1.05em;vertical-align:-.22em;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;overflow:visible;margin:0 .04em}
+h1 .sym,h2 .sym,h3 .sym,b .sym,strong .sym,.btn .sym{stroke-width:2.4}
+.sym-t{font-size:0;letter-spacing:0;line-height:0}
+.ssup,.ssub{font-size:.72em;position:relative;line-height:0;white-space:nowrap}
+.ssup{top:-.48em;margin-left:.04em}.ssub{top:.28em;margin-left:.02em}
+.ssup::before,.ssub::before{content:attr(data-t)}
+.vec,.barre{position:relative;display:inline-block;line-height:1}
+.vec::before{content:"";position:absolute;left:0;right:.03em;top:-.07em;border-top:.075em solid currentColor;border-radius:2px;transform:rotate(-.8deg)}
+.vec::after{content:"";position:absolute;right:.01em;top:-.185em;width:.22em;height:.22em;border-top:.075em solid currentColor;border-right:.075em solid currentColor;transform:rotate(45deg);border-radius:1px}
+.vec.min::before{top:-.01em;left:-.02em;right:-.02em}.vec.min::after{top:-.125em;right:-.03em}
+.barre::before{content:"";position:absolute;left:.02em;right:.02em;top:.14em;border-top:.07em solid currentColor;border-radius:2px}
+.rad{display:inline-flex;align-items:flex-end;white-space:nowrap;vertical-align:-.12em}
+.rad-c{width:.4em;height:1.3em;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;overflow:visible;flex:none;margin-bottom:-.05em}
+.rad-in{border-top:1.6px solid currentColor;padding:.06em .12em 0 .08em;margin-left:-.02em;line-height:1.15;border-top-right-radius:3px}
+
+.carte-box{overflow:auto;border:1px solid var(--line);border-radius:var(--r-s);background:var(--panel2)}
+.carte{display:block;width:100%;min-width:640px;height:auto}
+.cn:focus{outline:none}.cn:focus rect{stroke-width:3}
+@media print{.carte-box{border:0;background:none}.carte{min-width:0}}

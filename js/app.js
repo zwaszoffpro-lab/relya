@@ -148,6 +148,8 @@
         <button class="btn" id="b-train">S'entraîner</button>
         <button class="btn sec" id="b-ctrl">Contrôle chronométré (10 q · 15 min)</button>
         <a class="btn ghost" href="#classe/chap/${c.id}">Je n'ai pas compris</a>
+        <button class="btn ghost" id="b-recite">Je récite de mémoire</button>
+        <button class="btn ghost" id="b-carte">Carte mentale</button>
         ${REV.IA.dispo() ? '<button class="btn ghost" id="b-ia">QCM inédit (IA)</button>' : ''}
       </div>
       ${REV.Cours.bloc(c)}
@@ -157,7 +159,9 @@
         <div class="card big"><h3>Notions (${notions.length})</h3>${notions.length ? `<div style="max-height:460px;overflow:auto">${notions.map(([t, d]) => `<div class="jour"><b>${esc(t)}</b><br><span>${esc(d)}</span><br><a class="note" href="#classe/notion/${encodeURIComponent(c.id)}/${encodeURIComponent(t)}">Me l'expliquer autrement</a></div>`).join('')}</div>
           <a class="btn ghost small" href="#flashcards/${m}" style="margin-top:10px">Réviser en flashcards</a>` : '<p class="note">Pas encore de notions détaillées pour ce chapitre : tu peux les demander en cours particulier.</p>'}</div></div>
       <div id="zone"></div>${REV.Notes.bloc(c.id)}`;
-    REV.Notes.brancher(c.id); REV.Cours.brancher(main);
+    REV.Notes.brancher(c.id); REV.Cours.brancher(main); REV.Outils2.brancherEcoute(main);
+    $('#b-recite').onclick = () => REV.Outils2.recite($('#zone'), c);
+    $('#b-carte').onclick = () => REV.Outils2.carte($('#zone'), c, m);
     $('#b-pad').onclick = () => U.copy(REV.Digipad.texteFiche(c, m, n));
     $('#b-dl').onclick = () => U.download(`fiche-${c.t.replace(/[^\w]+/g, '-')}.txt`, REV.Digipad.texteFiche(c, m, n));
     const zone = $('#zone');
@@ -307,7 +311,7 @@
     const exLie = REV.examens.find((e) => e.sections.some((s) => s.pronostic === examen));
     main.innerHTML = `<h1>Annales &amp; pronostics</h1>
       <p class="sub">On analyse les sujets des années précédentes pour calculer ce qui tombe le plus souvent, puis on compose des bacs blancs avec ces fréquences.</p>
-      <div class="tabs">${[...Object.keys(A.bases), ...examensPerso].map((x) => `<button data-x="${esc(x)}" class="${x === examen ? 'on' : ''}">${A.bases[x] ? esc(A.bases[x].nom) : esc(x)}</button>`).join('')}<button data-x="__new">+ Autre examen</button><button data-x="__sujets">Sujets de philosophie</button></div>
+      <div class="tabs">${[...Object.keys(A.bases), ...examensPerso].map((x) => `<button data-x="${esc(x)}" class="${x === examen ? 'on' : ''}">${A.bases[x] ? esc(A.bases[x].nom) : esc(x)}</button>`).join('')}<button data-x="__new">+ Autre examen</button><button data-x="__sujets">Sujets du bac (philo, SES, SVT, français)</button></div>
       ${B ? `<div class="notice">Base intégrée : <b>${st.sujets.filter((s) => s.source !== 'perso').length} sujets réels</b> du ${esc(B.nom.toLowerCase())} (sessions 2023 à 2026, juin, septembre et novembre), source ${esc(B.source === 'APMEP' ? 'APMEP (énoncés lus et classés par thème)' : 'labolycee.org (titre et notions de chaque exercice)')}. Ajoute d'autres sujets ci-dessous pour affiner la moyenne.</div>` : ''}
       ${st.n ? `
       <div class="grid wide" style="margin-top:12px">
@@ -459,7 +463,7 @@
       <div class="card"><h3>Profil</h3><p>${esc(nomNiv(S.d.profil.niveau))} — ${REV.matieresDuProfil(S.d.profil).map((m) => icMat(m) + ' ' + esc(nomMat(m))).join(', ')}</p><button class="btn" id="edit">Changer de niveau / spécialités</button></div>
       ${REV.Parcours.blocCompte()}
       <div class="card" style="margin-top:14px"><h3>Objectif quotidien</h3><label class="row">Nombre de questions par jour <input type="number" id="r-obj" min="5" max="200" value="${r.objectif || 20}" style="width:90px"></label></div>
-      <div class="card" style="margin-top:14px"><h3>Apparence</h3><div class="row">${[['auto', 'Automatique'], ['light', 'Clair'], ['dark', 'Sombre']].map(([v, l]) => `<label class="chk"><input type="radio" name="th" value="${v}" ${r.theme === v ? 'checked' : ''}>${l}</label>`).join('')}</div></div>
+      <div class="card" style="margin-top:14px"><h3>Apparence</h3><div class="row">${[['auto', 'Automatique'], ['light', 'Clair'], ['dark', 'Sombre']].map(([v, l]) => `<label class="chk"><input type="radio" name="th" value="${v}" ${r.theme === v ? 'checked' : ''}>${l}</label>`).join('')}</div><label class="chk" style="margin-top:8px"><input type="checkbox" id="rg-sym" ${REV.Sym.actif() ? 'checked' : ''}>Symboles mathématiques tracés à la main <span class="note">(√, ∫, ℝ, vecteurs, indices… s'affichent pareil sur tous les appareils)</span></label></div>
       <div class="card" style="margin-top:14px"><h3>Tablette graphique / stylet</h3>
         <label class="chk"><input type="checkbox" id="r-manus" ${r.manuscrit ? 'checked' : ''}>Répondre aux contrôles sur feuille à carreaux par défaut</label>
         <ul class="note"><li>Wacom : dans « Propriétés de la tablette Wacom » (ou Wacom Center → Paramètres du stylet), laisse <b>« Utiliser Windows Ink »</b> coché : c'est ce qui transmet la pression au navigateur.</li>
@@ -473,6 +477,7 @@
     REV.Parcours.brancherCompte();
     $('#r-obj').onchange = (e) => { r.objectif = Math.max(5, +e.target.value || 20); S.save(); };
     $$('input[name=th]').forEach((x) => (x.onchange = () => { r.theme = x.value; S.save(); appliquerTheme(); }));
+    $('#rg-sym').onchange = (e) => { REV.Sym.regler(e.target.checked); location.reload(); };
     $('#exp').onclick = () => { const d = JSON.parse(S.exporter()); d.reglages.iaKey = ''; U.download('revisio-sauvegarde.json', JSON.stringify(d, null, 2), 'application/json'); };
     $('#imp').onchange = (e) => { const f = e.target.files[0]; if (!f) return; f.text().then((t) => { try { const cle = r.iaKey; S.importer(t); if (!S.d.reglages.iaKey) S.d.reglages.iaKey = cle; S.save(); U.toast('Données importées'); majProfilMini(); router(); } catch { U.toast('Fichier invalide'); } }); };
     $('#rst').onclick = async () => { if (await U.confirmer('Effacer définitivement profil, progression, historique et pads connectés ? Cette action est irréversible.', { ok: 'Tout effacer', danger: true })) { S.reset(); location.hash = ''; router(); } };
@@ -515,6 +520,7 @@
       case 'formulaires': return REV.Apprendre.ecranFormulaires(main);
       case 'methode': return REV.Apprendre.ecranMethode(main);
       case 'sujets': return REV.Apprendre.ecranSujets(main);
+      case 'glossaire': return REV.Outils2.ecranGlossaire(main, a || '');
       case 'examens': return ecranExamens(a === 'tous');
       case 'examen': return ecranExamen(a);
       case 'annales': return ecranAnnales(a || 'bac_maths');
