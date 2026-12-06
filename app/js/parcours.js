@@ -128,7 +128,8 @@
   }
   const confidentialite = () => `<h3 style="margin-top:0">Confidentialité</h3>
     <p>Relya enregistre : ton nom d'utilisateur, ton prénom, ton nom, ton adresse e-mail et ta progression (réponses, notes, réglages). Ton mot de passe n'est jamais enregistré en clair : seule une empreinte impossible à inverser est gardée.</p>
-    <p>${CL() ? 'Ces données sont stockées sur l\'appareil et sur le serveur de Relya (Supabase, hébergé dans l\'Union européenne si le projet est créé en région UE), uniquement pour faire fonctionner ton compte et synchroniser tes appareils.' : 'Ces données restent sur cet appareil : rien n\'est envoyé sur Internet (sauf si tu utilises toi-même le cours particulier IA avec ta propre clé).'} Elles ne sont ni vendues ni utilisées pour de la publicité.</p>
+    <p>${CL() ? 'Ces données sont stockées sur l\'appareil et sur le serveur de Relya (Supabase, hébergé dans l\'Union européenne si le projet est créé en région UE), uniquement pour faire fonctionner ton compte et synchroniser tes appareils.' : 'Ces données restent sur cet appareil : rien de personnel n\'est envoyé sur Internet (sauf si tu utilises toi-même le cours particulier IA avec ta propre clé).'} Elles ne sont ni vendues ni utilisées pour de la publicité.</p>
+    <p>Statistiques anonymes : l'appli indique seulement qu'un appareil l'a utilisée aujourd'hui (plateforme, niveau scolaire, version, nombre de questions du jour), avec un numéro tiré au hasard qui n'est pas lié à ton compte. Jamais ton nom, ton e-mail ni tes réponses. Tu peux les refuser dans Réglages : l'appareil est alors effacé du serveur.</p>
     <p>Tu peux à tout moment exporter tes données (Réglages) ou supprimer ton compte et toutes ses données (Réglages → Mon compte).</p>`;
 
   /* comptes des versions précédentes : on demande les informations manquantes et un vrai mot de passe */

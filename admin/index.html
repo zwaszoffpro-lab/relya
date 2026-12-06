@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Tableau de bord — Relya</title>
+<link rel="icon" href="../icons/icon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../vitrine.css">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<header class="haut"><div class="haut-in"><a class="marque" href="../"><img src="../icons/icon.svg" alt="" width="34" height="34">Relya</a><nav><span class="tb-badge">Tableau de bord</span><button class="btn petit sec" id="tb-sortir" type="button" hidden>Se déconnecter</button></nav></div></header>
+
+<main class="tb">
+  <section class="tb-connexion" id="tb-connexion">
+    <h1>Tableau de bord</h1>
+    <p class="tb-note">Réservé au créateur de Relya. Colle la clé enregistrée dans le fichier <code>relya-cles\cle-tableau-de-bord.txt</code> de ton dossier utilisateur.</p>
+    <form id="tb-form" autocomplete="off">
+      <label for="tb-cle">Clé du tableau de bord</label>
+      <input id="tb-cle" type="password" spellcheck="false" autocomplete="off" required>
+      <label class="tb-case"><input id="tb-souvenir" type="checkbox"> Se souvenir sur cet ordinateur</label>
+      <button class="btn" type="submit">Ouvrir</button>
+      <p class="tb-erreur" id="tb-erreur" role="alert" hidden></p>
+    </form>
+  </section>
+
+  <section id="tb-contenu" hidden>
+    <div class="tb-tete">
+      <h1>Qui utilise Relya ?</h1>
+      <p class="tb-note" id="tb-maj"></p>
+      <button class="btn petit sec" id="tb-rafraichir" type="button">Actualiser</button>
+    </div>
+    <p class="tb-vide" id="tb-vide" hidden>Pas encore de données : les chiffres arrivent dès que des élèves ouvrent la nouvelle version de l'appli (web, Windows ou Android).</p>
+
+    <div class="tb-tuiles" id="tb-tuiles"></div>
+
+    <div class="tb-grille">
+      <figure class="tb-carte"><figcaption><b>Appareils actifs par jour</b><span>30 derniers jours</span></figcaption><div class="tb-graph" id="g-actifs"></div></figure>
+      <figure class="tb-carte"><figcaption><b>Nouveaux appareils par jour</b><span>30 derniers jours</span></figcaption><div class="tb-graph" id="g-nouveaux"></div></figure>
+      <figure class="tb-carte"><figcaption><b>Questions faites par jour</b><span>30 derniers jours</span></figcaption><div class="tb-graph" id="g-questions"></div></figure>
+    </div>
+
+    <div class="tb-grille trois">
+      <section class="tb-carte"><h2>Plateformes</h2><p class="tb-sous">appareils actifs sur 30 jours</p><div id="r-plateformes"></div></section>
+      <section class="tb-carte"><h2>Niveaux scolaires</h2><p class="tb-sous">appareils actifs sur 30 jours</p><div id="r-niveaux"></div></section>
+      <section class="tb-carte"><h2>Téléchargements</h2><p class="tb-sous">depuis la mise en ligne</p><div id="r-telech"></div><h2 class="tb-h2b">Versions utilisées</h2><div id="r-versions"></div></section>
+    </div>
+
+    <details class="tb-carte tb-tableau">
+      <summary>Voir les chiffres jour par jour</summary>
+      <div class="tb-defile"><table id="tb-table"><thead><tr><th scope="col">Jour</th><th scope="col">Appareils actifs</th><th scope="col">Nouveaux</th><th scope="col">Questions</th></tr></thead><tbody></tbody></table></div>
+    </details>
+
+    <section class="tb-carte tb-liens">
+      <h2>Ailleurs</h2>
+      <ul>
+        <li><a href="https://dash.cloudflare.com/" rel="noopener noreferrer" target="_blank">Cloudflare</a> : visites du site (Workers &amp; Pages → relya-app → Métriques) et base « relya-stats ».</li>
+        <li><a href="https://github.com/zwaszoffpro-lab/relya/releases" rel="noopener noreferrer" target="_blank">GitHub Releases</a> : versions Windows publiées.</li>
+        <li>Google Play Console : installations Android, notes et avis (une fois l'appli publiée).</li>
+      </ul>
+      <p class="tb-note">Comptage : un « appareil » = un navigateur ou une appli installée qui n'a pas refusé les statistiques. Une même personne sur 2 appareils compte 2 fois. Aucune donnée personnelle n'est collectée.</p>
+    </section>
+  </section>
+</main>
+<div class="tb-bulle" id="tb-bulle" role="status" hidden></div>
+<script src="admin.js"></script>
+</body>
+</html>

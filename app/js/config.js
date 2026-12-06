@@ -7,11 +7,17 @@ REV.CONFIG = {
   supabaseUrl: '',   // ex. 'https://abcdefghijkl.supabase.co'
   supabaseKey: '',   // clé publique « anon » (eyJ…) ou « publishable » (sb_publishable_…)
 
+  /* ---------- STATISTIQUES ANONYMES (tableau de bord https://relya-app.pages.dev/admin/) ----------
+     L'appli signale seulement « appareil utilisé aujourd'hui » + plateforme, niveau, version et nombre de questions.
+     Aucun nom, pseudo ni e-mail. Chaque élève peut refuser dans Réglages. Vide = désactivé. */
+  stats: 'https://relya-app.pages.dev/api/ping',
+  version: '1.1.0',
+
   /* ---------- OÙ TROUVER L'APPLI (affiché sur le site vitrine et dans « Soutenir ») ---------- */
   liens: {
     site: 'https://relya-app.pages.dev/',
     web: 'https://relya-app.pages.dev/app/',
-    windows: 'https://github.com/zwaszoffpro-lab/revisio/releases/latest/download/Relya-Windows.zip',
+    windows: 'https://github.com/zwaszoffpro-lab/relya/releases/latest/download/Relya-Windows.zip',
     android: 'https://relya-app.pages.dev/telecharger/Relya-Android.apk',
     microsoftStore: '',  // à remplir quand l'appli est acceptée sur le Microsoft Store
     playStore: '',       // ex. 'https://play.google.com/store/apps/details?id=fr.relya.app'

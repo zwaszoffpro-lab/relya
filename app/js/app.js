@@ -504,14 +504,16 @@
           <li>Bout gomme du stylet = gomme ; bouton latéral = gomme tant qu'il est appuyé. « Stylet seul » ignore la paume et les doigts sur les écrans tactiles.</li>
           <li>Teste ton stylet dans le <a href="#cahier">Cahier</a> : la pression s'affiche en haut à droite de la feuille.</li></ul></div>
       <div class="card" style="margin-top:14px"><h3>Mes données</h3><p class="note">Tout est enregistré dans ce navigateur. Exporte pour sauvegarder ou passer sur un autre ordinateur (la clé IA n'est pas exportée).</p>
-        <div class="row"><button class="btn ghost" id="exp">⬇Exporter</button><label class="btn ghost">Importer<input type="file" id="imp" accept=".json" hidden></label><button class="btn ko" id="rst">Tout effacer</button></div></div>`;
+        <div class="row"><button class="btn ghost" id="exp">⬇Exporter</button><label class="btn ghost">Importer<input type="file" id="imp" accept=".json" hidden></label><button class="btn ko" id="rst">Tout effacer</button></div>
+        ${REV.Stats && REV.Stats.disponible() ? `<label class="chk" style="margin-top:12px"><input type="checkbox" id="rg-stats" ${REV.Stats.refuse() ? '' : 'checked'}>Aider à améliorer Relya avec des statistiques anonymes <span class="note">(nombre d'appareils, plateforme, niveau, nombre de questions du jour ; jamais ton nom, ton e-mail ni tes réponses)</span></label>` : ''}</div>`;
     $('#edit').onclick = () => go('profil');
     $('#r-manus').onchange = (e) => { r.manuscrit = e.target.checked; S.save(); };
     REV.Parcours.brancherCompte();
     $('#r-obj').onchange = (e) => { r.objectif = Math.max(5, +e.target.value || 20); S.save(); };
     $$('input[name=th]').forEach((x) => (x.onchange = () => { r.theme = x.value; S.save(); appliquerTheme(); }));
     $('#rg-sym').onchange = (e) => { REV.Sym.regler(e.target.checked); location.reload(); };
-    $('#exp').onclick = () => { const d = JSON.parse(S.exporter()); d.reglages.iaKey = ''; U.download('revisio-sauvegarde.json', JSON.stringify(d, null, 2), 'application/json'); };
+    if ($('#rg-stats')) $('#rg-stats').onchange = (e) => { if (e.target.checked) REV.Stats.accepter(); else REV.Stats.refuser(); U.toast(e.target.checked ? 'Merci !' : 'Statistiques désactivées et effacées'); };
+    $('#exp').onclick = () => { const d = JSON.parse(S.exporter()); d.reglages.iaKey = ''; U.download('relya-sauvegarde.json', JSON.stringify(d, null, 2), 'application/json'); };
     $('#imp').onchange = (e) => { const f = e.target.files[0]; if (!f) return; f.text().then((t) => { try { const cle = r.iaKey; S.importer(t); if (!S.d.reglages.iaKey) S.d.reglages.iaKey = cle; S.save(); U.toast('Données importées'); majProfilMini(); router(); } catch { U.toast('Fichier invalide'); } }); };
     $('#rst').onclick = async () => { if (await U.confirmer('Effacer définitivement profil, progression, historique et pads connectés ? Cette action est irréversible.', { ok: 'Tout effacer', danger: true })) { S.reset(); location.hash = ''; router(); } };
   }
@@ -589,5 +591,5 @@
   document.addEventListener('click', (e) => { const sb = $('#sidebar'); if (sb.classList.contains('open') && !sb.contains(e.target) && !e.target.closest('#tab-plus')) sb.classList.remove('open'); });
   document.addEventListener('click', (e) => { if (e.target.closest('[data-print]')) window.print(); });
   window.addEventListener('hashchange', router);
-  appliquerTheme(); if (REV.Aventure) REV.Aventure.appliquer(); if (REV.Cloud && REV.Comptes.ouvert()) REV.Cloud.brancher(); majProfilMini(); majSidepad(); router();
+  appliquerTheme(); if (REV.Aventure) REV.Aventure.appliquer(); if (REV.Cloud && REV.Comptes.ouvert()) REV.Cloud.brancher(); if (REV.Stats) REV.Stats.demarrer(); majProfilMini(); majSidepad(); router();
 })();
