@@ -44,8 +44,11 @@
       if (f.aux === 'être' && p >= 3) pp += 's';
       rep = `${auxF} ${pp}`; expl = `Passé composé : auxiliaire « ${f.aux} » au présent + participe passé « ${f.pp} »${f.aux === 'être' ? ' (accordé avec le sujet ; ici au masculin)' : ''}.`;
     }
-    const acc = [rep]; if (rep.includes('allés') || rep.includes('venus') || rep.includes('partis')) acc.push(rep.replace(/s$/, 'es'));
-    return { type: 'texte', q: `Conjugue « ${v} » au ${t}, avec « ${PRON[p]} ».\nÉcris seulement le verbe (sans le pronom).`, a: acc, sol: `${PRON[p].split(' ')[0]} ${rep}\n${expl}` };
+    const etre = t === 'passé composé' && f.aux === 'être';
+    const acc = [rep];
+    if (etre) { const auxF = formes('être').pr[p]; acc.push(`${auxF} ${f.pp}${p >= 3 ? 'es' : 'e'}`); if (p === 4) acc.push(`${auxF} ${f.pp}`, `${auxF} ${f.pp}e`); }
+    const genre = etre ? `\nLe sujet est au masculin${p >= 3 ? ' pluriel' : ''} (l'accord au féminin est aussi accepté).` : '';
+    return { type: 'texte', q: `Conjugue le verbe « ${v} » au ${t} de l'indicatif, à la personne « ${PRON[p]} ».${genre}\nÉcris seulement la forme verbale (sans le pronom).`, a: acc, sol: `${PRON[p].split(' ')[0]} ${rep}\n${expl}` };
   });
 
   const EN = [['be', ['was', 'were'], 'been'], ['begin', 'began', 'begun'], ['break', 'broke', 'broken'], ['bring', 'brought', 'brought'], ['buy', 'bought', 'bought'],

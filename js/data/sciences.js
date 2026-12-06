@@ -44,7 +44,7 @@ REV.chap('svt', '1re', [
 ]);
 REV.chap('svt', 'tle', [
   { t: 'Génétique et évolution', k: ['Méiose : brassage interchromosomique (anaphase I) et intrachromosomique (crossing-over).', 'Croisements test : proportions 1/4 de chaque phénotype si gènes indépendants.', 'Mécanismes de l\'évolution, spéciation.'],
-    q: [['Croisement test avec gènes indépendants : proportions attendues ?', ['4 phénotypes à 25 %', '2 phénotypes à 50 %', '3/4 – 1/4', '9/16 – 3/16 – 3/16 – 1/16'], 0, 'Brassage interchromosomique.']] },
+    q: [['On réalise un croisement test entre un individu F1 double hétérozygote et un individu homozygote double récessif. Les deux gènes sont indépendants (situés sur deux paires de chromosomes différentes). Quelles proportions de phénotypes attend-on dans la descendance ?', ['4 phénotypes à 25 %', '2 phénotypes à 50 %', '3/4 – 1/4', '9/16 – 3/16 – 3/16 – 1/16'], 0, 'Brassage interchromosomique.']] },
   { t: 'Géologie : temps et histoire de la Terre', k: ['Datation relative (superposition, recoupement) et absolue (radiochronologie, N = N₀e^(−λt)).', 'Domaines continentaux, chaînes de montagnes.'] },
   { t: 'De la plante sauvage à la plante domestiquée', k: ['Organisation de la plante, photosynthèse, reproduction.', 'Sélection et domestication.'] },
   { t: 'Comportements, mouvement et système nerveux', k: ['Réflexe myotatique : neurone sensoriel → moelle épinière → motoneurone.', 'Message nerveux : potentiels d\'action, synapse, neurotransmetteurs.', 'Cortex moteur, plasticité cérébrale.'] },

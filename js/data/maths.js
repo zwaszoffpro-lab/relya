@@ -17,13 +17,13 @@ REV.chap('maths', '2nde', [
   { t: 'Vecteurs et géométrie repérée', g: ['distance', 'coef_dir'],
     k: ['AB⃗ (x_B − x_A ; y_B − y_A) ; milieu ((x_A+x_B)/2 ; (y_A+y_B)/2).', 'Colinéarité : det(u⃗, v⃗) = xy′ − x′y = 0.', 'Équation cartésienne ax + by + c = 0, vecteur directeur (−b ; a).', 'Équation réduite y = mx + p ; droites parallèles ⇔ même m.'],
     q: [['u⃗(2 ; 3) et v⃗(4 ; 6) sont :', ['colinéaires', 'orthogonaux', 'égaux', 'opposés'], 0, 'det = 2×6 − 4×3 = 0.'],
-      ['Un vecteur directeur de 2x − y + 5 = 0 est :', ['(1 ; 2)', '(2 ; −1)', '(−1 ; 2)', '(2 ; 1)'], 0, '(−b ; a) = (1 ; 2).']] },
+      ['Dans un repère du plan, on considère la droite d\'équation cartésienne 2x − y + 5 = 0. Un vecteur directeur de cette droite est :', ['(1 ; 2)', '(2 ; −1)', '(−1 ; 2)', '(2 ; 1)'], 0, '(−b ; a) = (1 ; 2).']] },
   { t: 'Statistiques et probabilités', g: ['stats_moy', 'proba_simple'],
     k: ['Moyenne, médiane, quartiles, écart-type.', 'Fréquence et proportion, évolutions en % (coefficient multiplicateur).', 'Probabilité : P(Ā) = 1 − P(A) ; P(A∪B) = P(A) + P(B) − P(A∩B).', 'Échantillonnage : la fréquence observée fluctue autour de p.'],
     q: [['P(A) = 0,3, P(B) = 0,5, P(A∩B) = 0,1. P(A∪B) = ?', ['0,7', '0,8', '0,9', '0,15'], 0, '0,3 + 0,5 − 0,1.']] },
   { t: 'Algorithmique et Python', g: ['python_suite'],
     k: ['Variables, affectation, types (int, float, str, bool).', 'Instructions conditionnelles if / elif / else.', 'Boucles for i in range(n) (n tours) et while condition.', 'Fonctions def f(x): return …'],
-    q: [['Combien de tours fait « for i in range(2, 7) » ?', ['5', '6', '7', '4'], 0, 'i prend 2, 3, 4, 5, 6.']] },
+    q: [['En Python, combien de fois le corps de la boucle « for i in range(2, 7): » est-il exécuté ?', ['5', '6', '7', '4'], 0, 'i prend 2, 3, 4, 5, 6.']] },
 ]);
 
 REV.chap('mathstc', '1re', [
@@ -59,7 +59,7 @@ REV.chap('maths', 'tle', [
   { t: 'Suites : récurrence et limites', g: ['suite_rec', 'python_suite', 'ln_eq'],
     k: ['Récurrence : initialisation + hérédité (supposer P(n), montrer P(n+1)) ⇒ conclusion.', 'Toute suite croissante majorée converge (et décroissante minorée).', 'Théorèmes de comparaison et des gendarmes.', 'qⁿ → 0 si |q| < 1, → +∞ si q > 1.', 'Algorithme de seuil (boucle while) : très fréquent au bac.'],
     q: [['Une suite croissante et majorée :', ['converge', 'diverge vers +∞', 'est constante', 'on ne peut rien dire'], 0, 'Théorème de convergence monotone.'],
-      ['lim 0,9ⁿ = ?', ['0', '1', '+∞', '0,9'], 0, '|q| < 1.']] },
+      ['Soit la suite géométrique (uₙ) définie pour tout entier naturel n par uₙ = 0,9ⁿ. Sa limite quand n tend vers +∞ est :', ['0', '1', '+∞', '0,9'], 0, 'Suite géométrique de raison q = 0,9 avec −1 < q < 1 : lim qⁿ = 0.']] },
   { t: 'Limites de fonctions', g: ['limite_qcm'],
     k: ['Formes indéterminées : ∞ − ∞, 0×∞, ∞/∞, 0/0 → factoriser par le terme dominant.', 'Croissances comparées : eˣ/xⁿ → +∞ ; ln x / x → 0 ; x ln x → 0 en 0⁺.', 'Asymptotes horizontales (limite finie en ±∞) et verticales (limite infinie en a).'] },
   { t: 'Continuité et théorème des valeurs intermédiaires', g: ['tvi_qcm'],
@@ -81,7 +81,7 @@ REV.chap('maths', 'tle', [
     k: ['E(X + Y) = E(X) + E(Y) ; V(X + Y) = V(X) + V(Y) si indépendantes.', 'E(aX + b) = aE(X) + b ; V(aX + b) = a²V(X).', 'Bienaymé-Tchebychev : P(|X − E| ≥ δ) ≤ V/δ².', 'Loi faible des grands nombres : la moyenne d\'échantillon converge vers E(X).'] },
   { t: 'Géométrie dans l\'espace', g: ['geo3d_scal', 'geo3d_plan'],
     k: ['Représentation paramétrique : x = x_A + ta, y = y_A + tb, z = z_A + tc.', 'Plan ax + by + cz + d = 0, de vecteur normal n⃗(a ; b ; c).', 'Droite orthogonale à un plan ⇔ vecteur directeur colinéaire à n⃗.', 'Projeté orthogonal, distance d\'un point à un plan, volume du tétraèdre (B × h / 3).', 'Présent dans quasiment tous les sujets du bac !'],
-    q: [['Le vecteur normal du plan 2x − y + 3z − 4 = 0 est :', ['(2 ; −1 ; 3)', '(2 ; 1 ; 3)', '(−4 ; 2 ; 3)', '(1 ; 2 ; 0)'], 0, 'On lit les coefficients de x, y, z.']] },
+    q: [['L\'espace est muni d\'un repère orthonormé. Un vecteur normal au plan P d\'équation cartésienne 2x − y + 3z − 4 = 0 est :', ['(2 ; −1 ; 3)', '(2 ; 1 ; 3)', '(−4 ; 2 ; 3)', '(1 ; 2 ; 0)'], 0, 'On lit les coefficients de x, y, z.']] },
 ]);
 
 REV.chap('mathsexp', 'tle', [
