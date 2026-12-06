@@ -84,7 +84,7 @@ REV.Outils2 = (() => {
       ${noeuds.map((o) => `<path class="cb" d="${branche(o)}"/>`).join('')}
       ${noeuds.map((o) => { const w = Math.max(...o.l.map((x) => x.length)) * 8.2 + 22, h = o.l.length * 19 + 14; return `<g class="cn" data-i="${o.i}" tabindex="0"><rect x="${(o.x - w / 2).toFixed(1)}" y="${(o.y - h / 2).toFixed(1)}" width="${w.toFixed(1)}" height="${h}" rx="10"/>${o.l.map((x, j) => `<text x="${o.x.toFixed(1)}" y="${(o.y - h / 2 + 22 + j * 19).toFixed(1)}" text-anchor="middle">${esc(x)}</text>`).join('')}</g>`; }).join('')}
       <g class="cc"><rect x="${cx - 120}" y="${cy - titre.length * 13 - 12}" width="240" height="${titre.length * 26 + 24}" rx="14"/>${titre.map((x, j) => `<text x="${cx}" y="${cy - titre.length * 13 + 14 + j * 26}" text-anchor="middle">${esc(x)}</text>`).join('')}</g></svg>`;
-    zone.innerHTML = `<div class="card big" style="margin-top:16px"><div class="row"><h3 style="margin:0;flex:1">Carte mentale</h3><button class="btn sec small noprint" id="cm-dl">Télécharger (SVG)</button><button class="btn sec small noprint" onclick="window.print()">Imprimer</button></div>
+    zone.innerHTML = `<div class="card big" style="margin-top:16px"><div class="row"><h3 style="margin:0;flex:1">Carte mentale</h3><button class="btn sec small noprint" id="cm-dl">Télécharger (SVG)</button><button class="btn sec small noprint" data-print>Imprimer</button></div>
       <p class="note noprint">Clique sur une bulle pour voir sa définition. Astuce : recopie la carte à la main de mémoire, puis compare.</p>
       <div class="carte-box">${svg}</div><div id="cm-def" class="feedback" hidden></div></div>`;
     $$('.cn', zone).forEach((g) => {

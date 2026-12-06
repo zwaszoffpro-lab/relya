@@ -6,7 +6,7 @@ REV.Digipad = (() => {
   const extraireUrl = (s) => {
     s = String(s || '').trim();
     const m = s.match(/src=["']([^"']+)["']/i); if (m) s = m[1];
-    try { const u = new URL(s); if (!/^https?:$/.test(u.protocol)) return null; return u.href; } catch { return null; }
+    try { const u = new URL(s); if (u.protocol !== 'https:') return null; return u.href; } catch { return null; }
   };
   const ajouter = (nom, brut) => {
     const url = extraireUrl(brut); if (!url) throw new Error('Lien invalide : colle le lien du pad (https://digipad.app/p/…) ou son code d\'intégration.');

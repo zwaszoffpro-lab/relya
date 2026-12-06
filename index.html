@@ -2,6 +2,8 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' data: blob:; connect-src 'self' https://*.supabase.co https://api.anthropic.com; frame-src https:; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F7F5EF">
 <meta name="description" content="Révisions de la Seconde au Master : cours, exercices, contrôles, annales du bac et des concours.">
@@ -12,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- polices chargées sans bloquer l'affichage : hors connexion, les polices du système prennent le relais -->
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -67,6 +69,7 @@
     <nav id="nav">
       <a data-route="dashboard"><svg class="ic"><use href="#i-home"/></svg>Accueil</a>
       <a data-route="matieres"><svg class="ic"><use href="#i-book"/></svg>Matières</a>
+      <a data-route="aventure"><svg class="ic"><use href="#i-flag"/></svg>Aventure</a>
       <a data-route="defi"><svg class="ic"><use href="#i-sun"/></svg>Défi du jour</a>
       <a data-route="flashcards"><svg class="ic"><use href="#i-cards"/></svg>Flashcards</a>
       <a data-route="erreurs"><svg class="ic"><use href="#i-alert"/></svg>Carnet d'erreurs</a>
@@ -100,14 +103,14 @@
   <main id="main"></main>
   <aside id="sidepad" class="hidden">
     <div class="sidepad-head"><select id="sidepad-select"></select><button class="btn small sec" id="sidepad-close" aria-label="Fermer"><svg class="ic"><use href="#i-x"/></svg></button></div>
-    <iframe id="sidepad-frame" title="Digipad" allow="fullscreen; clipboard-write"></iframe>
+    <iframe id="sidepad-frame" title="Digipad" allow="fullscreen; clipboard-write" sandbox="allow-scripts allow-same-origin allow-popups allow-forms allow-downloads" referrerpolicy="no-referrer"></iframe>
   </aside>
 </div>
 <nav id="tabbar">
   <a data-route="dashboard"><svg class="ic"><use href="#i-home"/></svg>Accueil</a>
   <a data-route="matieres"><svg class="ic"><use href="#i-book"/></svg>Matières</a>
   <a data-route="flashcards"><svg class="ic"><use href="#i-cards"/></svg>Réviser</a>
-  <a data-route="classe"><svg class="ic"><use href="#i-board"/></svg>Cours</a>
+  <a data-route="aventure"><svg class="ic"><use href="#i-flag"/></svg>Aventure</a>
   <a id="tab-plus"><svg class="ic"><use href="#i-menu"/></svg>Plus</a>
 </nav>
 <div id="search-modal"><div class="search-box"><input id="search-input" type="text" placeholder="Chercher une notion, un chapitre, un exercice, un examen" autocomplete="off"><div class="search-res" id="search-res"></div></div></div>
@@ -115,7 +118,9 @@
 <div id="toast"></div>
 
 <script src="js/util.js"></script>
+<script src="js/config.js"></script>
 <script src="js/store.js"></script>
+<script src="js/cloud.js"></script>
 <script src="js/symboles.js"></script>
 <script src="js/generators.js"></script>
 <script src="js/generators_langues.js"></script>
@@ -137,6 +142,7 @@
 <script src="js/feuille.js"></script>
 <script src="js/quiz.js"></script>
 <script src="js/data/methodes_ex.js"></script>
+<script src="js/data/filieres.js"></script>
 <script src="js/explique.js"></script>
 <script src="js/digipad.js"></script>
 <script src="js/ai.js"></script>
@@ -150,11 +156,9 @@
 <script src="js/jeux.js"></script>
 <script src="js/jeux2.js"></script>
 <script src="js/objectifs.js"></script>
+<script src="js/aventure.js"></script>
 <script src="js/classe.js"></script>
 <script src="js/app.js"></script>
-<script>
-  /* Hors connexion : service worker (site web / mobile). Ignoré dans l'appli de bureau et en file://. */
-  if ('serviceWorker' in navigator && location.protocol === 'https:' && location.hostname !== 'appassets.local') navigator.serviceWorker.register('sw.js').catch(() => {});
-</script>
+<script src="js/sw-init.js"></script>
 </body>
 </html>

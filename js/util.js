@@ -79,9 +79,9 @@ const U = (REV.U = {
     return out.join('').replace(/\u0000(\d+)\u0000/g, (_, i) => `<pre>${U.esc(blocs[+i])}</pre>`);
   },
   /* boîtes de dialogue intégrées (remplacent confirm / prompt, bloqués dans certains contextes) */
-  dialogue: (msg, { saisie = null, ok = 'Confirmer', danger = false } = {}) => new Promise((resolve) => {
+  dialogue: (msg, { saisie = null, ok = 'Confirmer', danger = false, mdp = false } = {}) => new Promise((resolve) => {
     const f = document.createElement('div'); f.className = 'dlg-fond';
-    f.innerHTML = `<div class="dlg" role="dialog" aria-modal="true"><p>${U.esc(msg)}</p>${saisie !== null ? `<input type="text" value="${U.esc(saisie)}">` : ''}
+    f.innerHTML = `<div class="dlg" role="dialog" aria-modal="true"><p>${U.esc(msg)}</p>${saisie !== null ? `<input type="${mdp ? 'password' : 'text'}" ${mdp ? 'autocomplete="current-password"' : ''} value="${U.esc(saisie)}">` : ''}
       <div class="row" style="justify-content:flex-end"><button class="btn sec" data-r="0">Annuler</button><button class="btn ${danger ? 'ko' : ''}" data-r="1">${U.esc(ok)}</button></div></div>`;
     document.body.appendChild(f);
     const inp = f.querySelector('input'); (inp || f.querySelector('[data-r="1"]')).focus();
@@ -90,7 +90,7 @@ const U = (REV.U = {
     f.addEventListener('keydown', (e) => { if (e.key === 'Escape') fin(inp ? null : false); if (e.key === 'Enter') fin(inp ? inp.value : true); });
   }),
   confirmer: (msg, opts) => U.dialogue(msg, opts),
-  demander: (msg, defaut = '') => U.dialogue(msg, { saisie: defaut, ok: 'OK' }),
+  demander: (msg, defaut = '', mdp = false) => U.dialogue(msg, { saisie: defaut, ok: 'OK', mdp }),
   ajouterJours: (d, n) => { const x = new Date(d + 'T12:00:00'); x.setDate(x.getDate() + n); return U.jourLocal(x); },
   fmtTime: (s) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`,
 });

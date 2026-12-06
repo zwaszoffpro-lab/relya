@@ -10,46 +10,71 @@
   const pill = (p) => p === null ? '<span class="tag">jamais fait</span>' : `<span class="tag ${p >= 75 ? 'ok' : p >= 50 ? 'warn' : 'ko'}">${p} %</span>`;
   /* niveaux à afficher pour une matière : le niveau courant puis les niveaux précédents (révisions des bases) */
   const niveauxPour = (m, niv) => {
-    const ordre = ['2nde', '1re', 'tle', 'cpge', 'L1', 'L2', 'L3', 'M1', 'M2'];
+    const ordre = REV.ORDRE_NIV; const b = REV.base(niv);
     const dispo = Object.keys(REV.data[m] || {});
-    return [niv, ...ordre.slice(0, ordre.indexOf(niv)).reverse()].filter((n) => dispo.includes(n));
+    const l = [b, ...ordre.slice(0, ordre.indexOf(b)).reverse()].filter((n) => dispo.includes(n));
+    return l.length ? l : dispo.slice(0, 1);
   };
   const appliquerTheme = () => { const t = S.d.reglages.theme; if (t === 'auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', t); };
 
   /* ---------- PROFIL / ONBOARDING ---------- */
   function ecranProfil(edition) {
     const p = S.d.profil || { niveau: '', specialites: [], options: [], domaines: [], lvb: 'espagnol', facultatives: [] };
-    let etat = JSON.parse(JSON.stringify(p)); etat.lvb ||= 'espagnol'; etat.facultatives ||= [];
+    let etat = JSON.parse(JSON.stringify(p)); etat.lvb ||= 'espagnol'; etat.facultatives ||= []; etat.specialites ||= []; etat.options ||= []; etat.domaines ||= [];
+    let recherche = '';
+    const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
     const rendu = () => {
-      const niv = etat.niveau; const sup = REV.estSup(niv);
-      const ch = niv === '1re' || niv === 'tle' ? REV.choix[niv] : sup ? REV.choix.sup : null;
+      const niv = etat.niveau; const N = REV.niv(niv) || {}; const sup = REV.estSup(niv);
+      const ch = niv === '1re' || niv === 'tle' ? REV.choix[niv] : null;
+      const FL = N.fil ? REV.filieres[N.fil] : null;
+      const supLike = sup || ['bts1', 'bts2', 'but1', 'but2', 'but3', 'lpro', 'sante1', 'sante2', 'ecole1', 'ecole2', 'cpge', 'cpge2'].includes(niv);
+      const cycles = [...new Set(REV.niveaux.map((n) => n.cycle))];
+      const filtre = (f) => !recherche || norm(f.nom + ' ' + (f.groupe || '')).includes(norm(recherche));
+      const groupes = FL ? [...new Set(FL.liste.map((f) => f.groupe || ''))] : [];
       main.innerHTML = `
         <h1>${edition ? 'Mon profil' : 'Révisio'}</h1>
-        <p class="sub">${edition ? 'Modifie ton niveau et tes matières.' : 'Indique ton niveau et tes matières. Tu pourras tout changer plus tard dans les réglages.'}</p>
+        <p class="sub">${edition ? 'Modifie ton niveau, ta filière et tes matières.' : 'Indique ton niveau, ta filière et tes matières. Tu pourras tout changer plus tard dans les réglages.'}</p>
         <h2>Ton niveau</h2>
-        <div class="chk-grid">${REV.niveaux.map((n) => `<label class="chk"><input type="radio" name="niv" value="${n.id}" ${niv === n.id ? 'checked' : ''}>${esc(n.nom)} <span class="note">${n.cycle}</span></label>`).join('')}</div>
+        ${cycles.map((cy) => `<h3 class="cycle-t">${esc(cy)}</h3><div class="chk-grid">${REV.niveaux.filter((n) => n.cycle === cy).map((n) => `<label class="chk"><input type="radio" name="niv" value="${n.id}" ${niv === n.id ? 'checked' : ''}>${esc(n.nom)}</label>`).join('')}</div>`).join('')}
         ${ch ? `<h2>${esc(ch.label)}</h2>
-          <div class="chk-grid">${ch.liste.map((m) => `<label class="chk"><input type="checkbox" class="spe" value="${m}" ${(sup ? etat.domaines : etat.specialites).includes(m) ? 'checked' : ''}>${icMat(m)} ${esc(nomMat(m))}</label>`).join('')}</div>
-          ${ch.n ? `<p class="note">Sélection : <b id="nb-spe">${etat.specialites.length}</b>/${ch.n}</p>` : ''}
+          <div class="chk-grid">${ch.liste.map((m) => `<label class="chk"><input type="checkbox" class="spe" value="${m}" ${etat.specialites.includes(m) ? 'checked' : ''}>${icMat(m)} ${esc(nomMat(m))}</label>`).join('')}</div>
+          <p class="note">Sélection : <b id="nb-spe">${etat.specialites.length}</b>/${ch.n}</p>
           ${ch.options ? `<h3>${esc(ch.options.label)}</h3><div class="chk-grid">${ch.options.liste.map((m) => `<label class="chk"><input type="checkbox" class="opt" value="${m}" ${etat.options.includes(m) ? 'checked' : ''}>${icMat(m)} ${esc(nomMat(m))}</label>`).join('')}</div>` : ''}` : ''}
-        ${['2nde', '1re', 'tle'].includes(niv) ? `<h2>${esc(REV.choix.lvb.label)}</h2><div class="chk-grid">${REV.choix.lvb.liste.map((m) => `<label class="chk"><input type="radio" name="lvb" value="${m}" ${etat.lvb === m ? 'checked' : ''}>${icMat(m)} ${esc(nomMat(m))}</label>`).join('')}</div>
+        ${FL ? `<h2>${esc(FL.label)}</h2>
+          <input id="fil-q" type="search" placeholder="Rechercher (ex : SIO, MCO, GEA, infirmier…)" value="${esc(recherche)}" style="max-width:420px;margin-bottom:10px" autocomplete="off">
+          <div id="fil-liste">${groupes.map((g) => { const l = FL.liste.filter((f) => (f.groupe || '') === g && filtre(f)); return l.length ? `${g ? `<h3 class="cycle-t">${esc(g)}</h3>` : ''}<div class="chk-grid">${l.map((f) => `<label class="chk"><input type="radio" name="fil" value="${f.id}" ${etat.filiere === f.id ? 'checked' : ''}>${esc(f.nom)}</label>`).join('')}</div>` : ''; }).join('') || '<p class="note">Aucune formation ne correspond : choisis « Autre » ou un domaine ci-dessous.</p>'}</div>
+          ${etat.filiere && REV.filiere(etat) ? `<p class="note">Matières ajoutées : ${REV.filiere(etat).mats.filter((m) => REV.matieres[m]).map((m) => esc(nomMat(m))).join(', ')}</p>` : ''}` : ''}
+        ${supLike ? `<h2>${sup ? 'Tes domaines d\'études' : 'Domaines à ajouter (facultatif)'}</h2>${sup ? '<p class="note">Choisis une mention ci-dessus ou au moins un domaine.</p>' : ''}
+          <div class="chk-grid">${REV.choix.sup.liste.map((m) => `<label class="chk"><input type="checkbox" class="dom" value="${m}" ${etat.domaines.includes(m) ? 'checked' : ''}>${icMat(m)} ${esc(nomMat(m))}</label>`).join('')}</div>` : ''}
+        ${REV.avecLvb(niv) ? `<h2>${esc(REV.choix.lvb.label)}</h2><div class="chk-grid">${REV.choix.lvb.liste.map((m) => `<label class="chk"><input type="radio" name="lvb" value="${m}" ${etat.lvb === m ? 'checked' : ''}>${icMat(m)} ${esc(nomMat(m))}</label>`).join('')}</div>
           <h3>${esc(REV.choix.facultatives.label)}</h3><div class="chk-grid">${REV.choix.facultatives.liste.map((m) => `<label class="chk"><input type="checkbox" class="fac" value="${m}" ${etat.facultatives.includes(m) ? 'checked' : ''}>${icMat(m)} ${esc(nomMat(m))}</label>`).join('')}</div>` : ''}
         <div class="row" style="margin-top:22px"><button class="btn" id="valider">Enregistrer</button>${edition ? '<button class="btn ghost" id="annuler">Annuler</button>' : ''}<span class="note" id="msg"></span></div>`;
-      $$('input[name=niv]').forEach((r) => (r.onchange = () => { etat.niveau = r.value; etat.specialites = etat.specialites.filter((m) => (REV.choix[r.value] || {}).liste?.includes(m)); rendu(); }));
+      $$('input[name=niv]').forEach((r) => (r.onchange = () => {
+        const ancien = REV.niv(etat.niveau) || {}; etat.niveau = r.value; const nv = REV.niv(r.value) || {};
+        etat.specialites = etat.specialites.filter((m) => (REV.choix[r.value] || {}).liste?.includes(m));
+        if (ancien.fil !== nv.fil) { etat.filiere = null; recherche = ''; }
+        rendu();
+      }));
       $$('.spe').forEach((c) => (c.onchange = () => {
-        const arr = sup ? etat.domaines : etat.specialites;
+        const arr = etat.specialites;
         if (c.checked) { if (ch.n && arr.length >= ch.n) { c.checked = false; U.toast(`${ch.n} spécialités maximum`); return; } arr.push(c.value); } else arr.splice(arr.indexOf(c.value), 1);
         const nb = $('#nb-spe'); if (nb) nb.textContent = arr.length;
       }));
       $$('.opt').forEach((c) => (c.onchange = () => { if (c.checked) etat.options.push(c.value); else etat.options.splice(etat.options.indexOf(c.value), 1); }));
+      $$('.dom').forEach((c) => (c.onchange = () => { if (c.checked) etat.domaines.push(c.value); else etat.domaines.splice(etat.domaines.indexOf(c.value), 1); }));
+      $$('input[name=fil]').forEach((r) => (r.onchange = () => { etat.filiere = r.value; rendu(); }));
+      const fq = $('#fil-q'); if (fq) fq.oninput = () => { recherche = fq.value; const pos = fq.selectionStart; rendu(); const n = $('#fil-q'); n.focus(); n.setSelectionRange(pos, pos); };
       $$('input[name=lvb]').forEach((r) => (r.onchange = () => { etat.lvb = r.value; }));
       $$('.fac').forEach((c) => (c.onchange = () => { if (c.checked) etat.facultatives.push(c.value); else etat.facultatives.splice(etat.facultatives.indexOf(c.value), 1); }));
       if ($('#annuler')) $('#annuler').onclick = () => go('dashboard');
       $('#valider').onclick = () => {
-        if (!etat.niveau) return ($('#msg').textContent = 'Choisis un niveau.');
+        if (!etat.niveau || !REV.niv(etat.niveau)) return ($('#msg').textContent = 'Choisis un niveau.');
         if (ch && ch.n && etat.specialites.length !== ch.n) return ($('#msg').textContent = `Choisis exactement ${ch.n} spécialités.`);
-        if (sup && !etat.domaines.length) return ($('#msg').textContent = 'Choisis au moins un domaine.');
+        if (sup && !etat.filiere && !etat.domaines.length) return ($('#msg').textContent = 'Choisis une mention ou au moins un domaine.');
+        if (FL && !sup && !etat.filiere && !['cpge', 'cpge2'].includes(etat.niveau)) return ($('#msg').textContent = 'Choisis ta filière dans la liste (ou « Autre »).');
+        if (!FL) etat.filiere = null;
         if (etat.niveau !== 'tle') etat.options = [];
+        if (!ch) etat.specialites = [];
         S.setProfil(etat); majProfilMini(); go(S.d.niveauFait ? 'dashboard' : 'niveau'); router();
       };
     };
@@ -57,7 +82,7 @@
   }
   function majProfilMini() {
     const p = S.d.profil; const el = $('#profil-mini');
-    const lv = S.niveauXp(); el.innerHTML = p ? `<b>${esc(S.compte ? S.compte.nom : '')}</b>${esc(nomNiv(p.niveau))} · niveau ${lv.n}<br>${[...(p.specialites || []), ...(p.domaines || [])].map((m) => esc(nomMat(m))).join(' · ') || 'Tronc commun'} · série de ${S.serie()} j` : '';
+    const lv = S.niveauXp(); el.innerHTML = p ? `<b>${esc(S.compte ? S.compte.nom : '')}</b>${esc(nomNiv(p.niveau))} · niveau ${lv.n}<br>${REV.filiere(p) ? esc(REV.filiere(p).nom.split(' — ')[0]) : [...(p.specialites || []), ...(p.domaines || [])].map((m) => esc(nomMat(m))).join(' · ') || 'Tronc commun'} · série de ${S.serie()} j` : '';
   }
   const carteChap = (m, c, extra = '') => { const x = S.maitrise(c.id); return `<div class="chap" data-c="${c.id}"><span class="ico">${icMat(m)}</span><div style="flex:1"><b>${esc(c.t)}</b><span class="note">${extra || esc(nomMat(m))}</span></div><div class="m noprint">${barre(x)}</div>${pill(x)}</div>`; };
 
@@ -80,6 +105,7 @@
       <div class="row page-head" style="align-items:flex-end"><div style="flex:1"><span class="overline">${esc(dateLongue)}</span><h1>${salut}</h1>
         <p class="sub" style="margin:0">${pro ? `${esc(pro.nom)} dans ${REV.Outils.joursAvant(pro.date)} jours. ` : ''}${fait >= obj ? 'Objectif du jour atteint.' : `Encore ${obj - fait} question${obj - fait > 1 ? 's' : ''} pour atteindre ton objectif du jour.`}</p></div>
         <button class="search-btn" id="d-search"><svg class="ic"><use href="#i-search"/></svg> Rechercher une notion <kbd>Ctrl K</kbd></button></div>
+      ${REV.Aventure ? REV.Aventure.encart() : ''}
       <div class="grid">
         <div class="card stat"><span class="overline">Maîtrise moyenne</span><div class="val">${moy === null ? '—' : moy + ' %'}</div><span class="det">${faits.length}/${chaps.length} chapitres travaillés</span></div>
         <div class="card stat"><span class="overline">Objectif du jour</span><div class="val">${fait} / ${obj}</div><div class="bar" style="margin:6px 0 4px"><i style="width:${Math.min(100, (100 * fait) / obj)}%"></i></div><span class="det">questions · série de ${S.serie()} jour${S.serie() > 1 ? 's' : ''}</span></div>
@@ -112,7 +138,7 @@
   /* ---------- MATIÈRES ---------- */
   function ecranMatieres() {
     const p = S.d.profil; const mats = REV.matieresDuProfil(p);
-    main.innerHTML = `<h1>Matières</h1><p class="sub">Tronc commun${p.niveau === '1re' || p.niveau === 'tle' ? ' + spécialités' : REV.estSup(p.niveau) ? ' + domaines' : ''} de ${esc(nomNiv(p.niveau))}. Les niveaux précédents restent accessibles dans chaque matière.</p>
+    main.innerHTML = `<h1>Matières</h1><p class="sub">Tronc commun${p.niveau === '1re' || p.niveau === 'tle' ? ' + spécialités' : REV.filiere(p) ? ' + ' + esc(REV.filiere(p).nom) : REV.estSup(p.niveau) ? ' + domaines' : ''} de ${esc(nomNiv(p.niveau))}. Les niveaux précédents restent accessibles dans chaque matière.</p>
       <div class="grid">${mats.map((m) => {
         const ch = REV.chapitres(m, p.niveau); const xs = ch.map((c) => S.maitrise(c.id)).filter((x) => x !== null);
         const nbN = ch.reduce((a, c) => a + (c.n || []).length, 0);
@@ -157,7 +183,7 @@
       </div>
       ${REV.Cours.bloc(c)}
       <div class="grid cols-2"><div class="card big fiche"><h3>L'essentiel</h3>${(c.k || []).length ? `<ul>${(c.k || []).map((k) => `<li>${esc(k)}</li>`).join('')}</ul>` : '<p class="note">Voir les notions ci-contre.</p>'}
-        <div class="row noprint"><button class="btn sec small" id="b-pad">Copier pour Digipad</button><button class="btn sec small" id="b-dl">Télécharger (.txt)</button><button class="btn sec small" onclick="window.print()">Imprimer</button>${REV.IA.dispo() ? '<button class="btn sec small" id="b-fiche-ia">Fiche détaillée (IA)</button>' : ''}</div>
+        <div class="row noprint"><button class="btn sec small" id="b-pad">Copier pour Digipad</button><button class="btn sec small" id="b-dl">Télécharger (.txt)</button><button class="btn sec small" data-print>Imprimer</button>${REV.IA.dispo() ? '<button class="btn sec small" id="b-fiche-ia">Fiche détaillée (IA)</button>' : ''}</div>
         <div id="fiche-ia"></div></div>
         <div class="card big"><h3>Notions (${notions.length})</h3>${notions.length ? `<div style="max-height:460px;overflow:auto">${notions.map(([t, d]) => `<div class="jour"><b>${esc(t)}</b><br><span>${esc(d)}</span><br><a class="note" href="#classe/notion/${encodeURIComponent(c.id)}/${encodeURIComponent(t)}">Me l'expliquer autrement</a></div>`).join('')}</div>
           <a class="btn ghost small" href="#flashcards/${m}" style="margin-top:10px">Réviser en flashcards</a>` : '<p class="note">Pas encore de notions détaillées pour ce chapitre : tu peux les demander en cours particulier.</p>'}</div></div>
@@ -385,7 +411,7 @@
       <p class="note">Digipad ne permet pas l'écriture automatique depuis une autre appli : Révisio prépare le texte, tu le colles dans une nouvelle capsule du pad (Ctrl+V).</p>
       <div class="row"><button class="btn ghost" id="exp-prog">Copier ma progression</button><button class="btn ghost" id="exp-last">Copier mon dernier résultat</button><button class="btn ghost" id="exp-dl">⬇Exporter mes fiches (.txt)</button></div>`;
     $('#pad-add').onclick = () => { try { REV.Digipad.ajouter($('#pad-nom').value.trim(), $('#pad-url').value); U.toast('Pad connecté'); ecranDigipad(); majSidepad(); } catch (e) { U.toast(e.message); } };
-    $$('[data-open]').forEach((b) => (b.onclick = () => { $('#pad-view').innerHTML = `<iframe class="pad-frame" src="${esc(pads[+b.dataset.open].url)}" allow="fullscreen; clipboard-write"></iframe>`; }));
+    $$('[data-open]').forEach((b) => (b.onclick = () => { $('#pad-view').innerHTML = `<iframe class="pad-frame" src="${/^https:/i.test(pads[+b.dataset.open].url) ? esc(pads[+b.dataset.open].url) : 'about:blank'}" allow="fullscreen; clipboard-write" sandbox="allow-scripts allow-same-origin allow-popups allow-forms allow-downloads" referrerpolicy="no-referrer"></iframe>`; }));
     $$('[data-side]').forEach((b) => (b.onclick = () => ouvrirSidepad(+b.dataset.side)));
     $$('[data-del]').forEach((b) => (b.onclick = async () => { if (await U.confirmer('Déconnecter ce pad de Révisio ? Le pad lui-même n\'est pas supprimé.', { ok: 'Déconnecter' })) { REV.Digipad.supprimer(+b.dataset.del); ecranDigipad(); majSidepad(); } }));
     $('#exp-prog').onclick = () => U.copy(REV.Digipad.texteProgression());
@@ -401,11 +427,11 @@
   }
   function ouvrirSidepad(i = 0) {
     if (!S.d.pads.length) { U.toast('Connecte d\'abord un pad'); go('digipad'); return; }
-    majSidepad(); $('#sidepad-select').value = i; $('#sidepad-frame').src = S.d.pads[i].url; $('#sidepad').classList.remove('hidden');
+    majSidepad(); $('#sidepad-select').value = i; $('#sidepad-frame').src = /^https:/i.test(S.d.pads[i].url) ? S.d.pads[i].url : 'about:blank'; $('#sidepad').classList.remove('hidden');
   }
   $('#toggle-pad').onclick = () => ($('#sidepad').classList.contains('hidden') ? ouvrirSidepad(0) : $('#sidepad').classList.add('hidden'));
   $('#sidepad-close').onclick = () => $('#sidepad').classList.add('hidden');
-  $('#sidepad-select').onchange = (e) => ($('#sidepad-frame').src = S.d.pads[+e.target.value].url);
+  $('#sidepad-select').onchange = (e) => ($('#sidepad-frame').src = /^https:/i.test(S.d.pads[+e.target.value].url) ? S.d.pads[+e.target.value].url : 'about:blank');
 
   /* ---------- CAHIER (feuille libre au stylet) ---------- */
   let cahier = null;
@@ -504,6 +530,7 @@
     $('#sidebar').classList.remove('open');
     document.body.classList.toggle('connexion', !REV.Comptes.ouvert());
     if (!REV.Comptes.ouvert()) return REV.Parcours.ecranConnexion(main);
+    if (REV.Comptes.aCompleter()) { document.body.classList.add('connexion'); return REV.Parcours.ecranCompleter(main); }
     if (!S.d.profil) { $$('#nav a').forEach((x) => x.classList.remove('active')); return ecranProfil(false); }
     $$('#nav a, #tabbar a[data-route]').forEach((x) => x.classList.toggle('active', x.dataset.route === (r || 'dashboard') || (r === 'mat' && x.dataset.route === 'matieres') || (r === 'chap' && x.dataset.route === 'matieres') || (r === 'examen' && x.dataset.route === 'examens')));
     window.scrollTo(0, 0);
@@ -520,6 +547,7 @@
       case 'niveau': return REV.Parcours.ecranNiveau(main);
       case 'suivi': return REV.Parcours.ecranSuivi(main, a);
       case 'jeux': return REV.Jeux.ecran(main);
+      case 'aventure': return REV.Aventure.ecran(main, a);
       case 'objectifs': return REV.Objectifs.ecran(main);
       case 'erreurs': return REV.Apprendre.ecranErreurs(main);
       case 'notes': return REV.Apprendre.ecranNotes(main);
@@ -541,6 +569,7 @@
   $$('#nav a, #tabbar a[data-route]').forEach((a) => (a.onclick = () => go(a.dataset.route)));
   $('#tab-plus').onclick = () => $('#sidebar').classList.toggle('open');
   document.addEventListener('click', (e) => { const sb = $('#sidebar'); if (sb.classList.contains('open') && !sb.contains(e.target) && !e.target.closest('#tab-plus')) sb.classList.remove('open'); });
+  document.addEventListener('click', (e) => { if (e.target.closest('[data-print]')) window.print(); });
   window.addEventListener('hashchange', router);
-  appliquerTheme(); majProfilMini(); majSidepad(); router();
+  appliquerTheme(); if (REV.Aventure) REV.Aventure.appliquer(); if (REV.Cloud && REV.Comptes.ouvert()) REV.Cloud.brancher(); majProfilMini(); majSidepad(); router();
 })();

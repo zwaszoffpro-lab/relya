@@ -7,53 +7,187 @@
   const ORDRE = ['2nde', '1re', 'tle', 'cpge', 'L1', 'L2', 'L3', 'M1', 'M2'];
 
   /* ================= CONNEXION ================= */
+  const CL = () => REV.Cloud && REV.Cloud.dispo();
+  const champ = (id, label, type = 'text', ac = 'off', extra = '') => `<label>${label}<input id="${id}" type="${type}" autocomplete="${ac}" style="width:100%" ${extra}></label>`;
+  const jauge = () => '<div class="mdp-jauge" aria-hidden="true"><i></i><i></i><i></i><i></i></div><span class="note" id="mdp-force"></span>';
+  const brancherJauge = (racine, sel) => {
+    const inp = $(sel, racine); if (!inp) return;
+    inp.addEventListener('input', () => {
+      const f = C.force(inp.value); racine.querySelectorAll('.mdp-jauge i').forEach((x, k) => x.classList.toggle('on', k < f));
+      racine.querySelector('.mdp-jauge').dataset.f = f;
+      $('#mdp-force', racine).textContent = inp.value ? ['Très faible', 'Faible', 'Moyen', 'Bon', 'Excellent'][f] : '';
+    });
+  };
+  const oeil = (racine) => racine.querySelectorAll('.voir-mdp').forEach((b) => (b.onclick = () => { const i = $('#' + b.dataset.for, racine); i.type = i.type === 'password' ? 'text' : 'password'; b.textContent = i.type === 'password' ? 'Afficher' : 'Masquer'; }));
+  const infosForm = (r) => ({ pseudo: $('#f-pseudo', r).value, prenom: $('#f-prenom', r).value, nomFamille: $('#f-nom', r).value, email: $('#f-email', r).value.trim().toLowerCase(), mdp: $('#f-mdp', r).value, mdp2: $('#f-mdp2', r).value });
+  const formInfos = (valeurs = {}) => `
+    <div class="form-2">${champ('f-prenom', 'Prénom', 'text', 'given-name', `maxlength="40" value="${esc(valeurs.prenom || '')}"`)}${champ('f-nom', 'Nom', 'text', 'family-name', `maxlength="40" value="${esc(valeurs.nomFamille || '')}"`)}</div>
+    ${champ('f-pseudo', 'Nom d\'utilisateur', 'text', 'username', `maxlength="20" value="${esc(valeurs.pseudo || '')}" spellcheck="false"`)}
+    ${champ('f-email', 'Adresse e-mail', 'email', 'email', `maxlength="254" value="${esc(valeurs.email || '')}" spellcheck="false"`)}
+    <label>Mot de passe <span class="row" style="flex-wrap:nowrap"><input id="f-mdp" type="password" autocomplete="new-password" maxlength="128" style="flex:1"><button type="button" class="btn small ghost voir-mdp" data-for="f-mdp">Afficher</button></span></label>
+    ${jauge()}
+    ${champ('f-mdp2', 'Confirme le mot de passe', 'password', 'new-password', 'maxlength="128"')}
+    <p class="note" style="margin:0">10 caractères au moins, avec des lettres et des chiffres. Astuce : une phrase courte, comme « 3 chats mangent du riz ! ».</p>`;
+
   function ecranConnexion(main) {
-    const l = C.liste(); const verrou = C.actif() && !C.ouvert() ? C.actif() : null;
-    main.innerHTML = `<div style="max-width:560px;margin:4vh auto 0">
-      <h1>Révisio</h1><p class="sub">${l.length ? 'Choisis ton compte.' : 'Crée ton compte pour commencer. Il est enregistré sur cet appareil.'}</p>
-      <div id="cx-liste">${l.map((c) => `<button class="chap" style="width:100%;text-align:left;font:inherit" data-id="${c.id}"><span class="avatar" style="background:${c.couleur};color:#fff">${esc(c.nom[0] || '?')}</span><span style="flex:1"><b>${esc(c.nom)}</b><span class="note">${c.pin ? 'Protégé par un code' : 'Sans code'}</span></span></button>`).join('')}</div>
-      <div id="cx-code" class="card" style="display:none;margin:12px 0"></div>
-      <details ${l.length ? '' : 'open'} class="card" style="margin-top:16px"><summary style="cursor:pointer;font-weight:700">Créer un compte</summary>
-        <div style="display:grid;gap:10px;margin-top:12px"><label>Prénom ou pseudo <input id="cx-nom" maxlength="30" style="width:100%" autocomplete="off"></label>
-        <label>Code (facultatif, 4 chiffres ou plus) <input id="cx-pin" type="password" inputmode="numeric" maxlength="12" style="width:100%" autocomplete="new-password"></label>
-        <p class="note" style="margin:0">Le code évite qu'un autre utilisateur de l'appareil ouvre ton compte. Les données restent sur cet appareil.</p>
-        <button class="btn" id="cx-creer">Créer et commencer</button></div></details>
-      <details class="card" style="margin-top:12px"><summary style="cursor:pointer;font-weight:700">Récupérer un compte d'un autre appareil</summary>
-        <p class="note">Sur l'autre appareil : Réglages → Mon compte → « Copier le code de transfert ». Colle-le ici.</p>
-        <textarea id="cx-transfert" placeholder="RVZ1…" style="min-height:80px"></textarea><button class="btn sec" id="cx-import" style="margin-top:8px">Importer le compte</button></details></div>`;
-    const demanderCode = (c) => {
-      const z = $('#cx-code', main); z.style.display = '';
-      z.innerHTML = `<p style="margin:0 0 8px">Code de <b>${esc(c.nom)}</b></p><div class="row"><input id="cx-saisie" type="password" inputmode="numeric" autocomplete="current-password" style="flex:1"><button class="btn" id="cx-ok">Ouvrir</button></div><p class="note" id="cx-err"></p>`;
-      const ok = async () => { if (await C.verifier(c.id, $('#cx-saisie').value)) C.ouvrir(c.id); else $('#cx-err').textContent = 'Code incorrect.'; };
-      $('#cx-ok').onclick = ok; $('#cx-saisie').onkeydown = (e) => { if (e.key === 'Enter') ok(); }; $('#cx-saisie').focus();
+    const l = C.liste();
+    main.innerHTML = `<div class="cx">
+      <h1>Révisio</h1><p class="sub">${CL() ? 'Connecte-toi pour retrouver ta progression sur tous tes appareils.' : 'Connecte-toi à ton compte. Il est enregistré sur cet appareil.'}</p>
+      <div class="tabs" role="tablist"><button data-t="in" class="on" role="tab">Se connecter</button><button data-t="up" role="tab">Créer un compte</button><button data-t="tr" role="tab">Transférer un compte</button></div>
+      <form class="card" id="cx-in" autocomplete="on">
+        ${l.length ? `<p class="note" style="margin:0 0 6px">Comptes de cet appareil :</p><div class="chips" style="margin-bottom:10px">${l.map((c) => `<button type="button" class="chip" data-id="${esc(c.id)}"><span class="avatar mini" style="background:${/^#[0-9a-fA-F]{6}$/.test(c.couleur) ? c.couleur : '#24489C'}">${esc((c.pseudo || c.nom || '?')[0])}</span>${esc(c.pseudo || c.nom)}</button>`).join('')}</div>` : ''}
+        ${champ('cx-id', CL() ? 'Adresse e-mail (ou nom d\'utilisateur sur cet appareil)' : 'Nom d\'utilisateur ou adresse e-mail', 'text', 'username', 'maxlength="254" spellcheck="false"')}
+        <label>Mot de passe <span class="row" style="flex-wrap:nowrap"><input id="cx-mdp" type="password" autocomplete="current-password" maxlength="128" style="flex:1"><button type="button" class="btn small ghost voir-mdp" data-for="cx-mdp">Afficher</button></span></label>
+        <label class="chk"><input type="checkbox" id="cx-rester">Rester connecté(e) 30 jours (seulement sur un appareil personnel)</label>
+        <div class="row"><button class="btn" id="cx-go" type="submit">Se connecter</button>${CL() ? '<button type="button" class="btn ghost small" id="cx-oubli">Mot de passe oublié ?</button>' : ''}</div>
+        <p class="note" id="cx-err" role="alert"></p></form>
+      <form class="card" id="cx-up" hidden autocomplete="on">
+        ${formInfos()}
+        <label class="chk"><input type="checkbox" id="f-cgu">J'ai lu la <a href="#" id="lien-conf">politique de confidentialité</a> et j'accepte que mes données de révision soient enregistrées${CL() ? ' sur le serveur de Révisio' : ' sur cet appareil'}.</label>
+        <p class="note" style="margin:0">Moins de 15 ans : demande l'accord d'un parent avant de créer un compte.</p>
+        <button class="btn" type="submit">Créer mon compte</button><p class="note" id="up-err" role="alert"></p></form>
+      <div class="card" id="cx-tr" hidden>
+        <p class="note">Sur l'autre appareil : Réglages → Mon compte → « Copier le code de transfert ». Colle-le ici, puis tape le mot de passe de ce compte.</p>
+        <textarea id="cx-transfert" placeholder="RVZ1…" style="min-height:80px;width:100%"></textarea>
+        <label>Mot de passe du compte <input id="cx-trmdp" type="password" autocomplete="current-password" style="width:100%"></label>
+        <button class="btn sec" id="cx-import" style="margin-top:8px">Importer le compte</button><p class="note" id="tr-err" role="alert"></p></div>
+      <div id="cx-conf" class="card" hidden></div></div>`;
+    const montre = (t) => { $$('.tabs [data-t]', main).forEach((b) => b.classList.toggle('on', b.dataset.t === t)); $('#cx-in', main).hidden = t !== 'in'; $('#cx-up', main).hidden = t !== 'up'; $('#cx-tr', main).hidden = t !== 'tr'; };
+    $$('.tabs [data-t]', main).forEach((b) => (b.onclick = () => montre(b.dataset.t)));
+    if (!l.length) montre('up');
+    oeil(main); brancherJauge($('#cx-up', main), '#f-mdp');
+    $('#lien-conf', main).onclick = (e) => { e.preventDefault(); const z = $('#cx-conf', main); z.hidden = !z.hidden; z.innerHTML = confidentialite(); };
+    $$('[data-id]', main).forEach((b) => (b.onclick = () => { const c = l.find((x) => x.id === b.dataset.id); $('#cx-id', main).value = c.pseudo || c.email || c.nom; $('#cx-mdp', main).focus(); }));
+    const occupe = (form, oui) => form.querySelectorAll('button,input').forEach((x) => (x.disabled = oui));
+
+    /* --- connexion --- */
+    $('#cx-in', main).onsubmit = async (e) => {
+      e.preventDefault(); const f = e.target; const err = $('#cx-err', main); err.textContent = '';
+      const ident = $('#cx-id', main).value.trim(), mdp = $('#cx-mdp', main).value, rester = $('#cx-rester', main).checked;
+      if (!ident || !mdp) { err.textContent = 'Remplis l\'identifiant et le mot de passe.'; return; }
+      occupe(f, true); err.textContent = 'Vérification…';
+      try {
+        let id = null;
+        if (CL()) {
+          const loc = l.find((c) => c.pseudo && c.pseudo.toLowerCase() === ident.toLowerCase());
+          const email = ident.includes('@') ? ident.toLowerCase() : loc && loc.email;
+          if (email) {
+            try {
+              const s = await REV.Cloud.connexion(email, mdp, rester);
+              id = C.parCloud(s.uid);
+              if (!id) { /* premier passage sur cet appareil : on crée le compte local à partir du profil en ligne */
+                const meta = (await fetchProfil(s)) || {};
+                const r = await C.connecter(email, mdp);
+                if (r.ok) { id = r.id; C.lier(id, { uid: s.uid }); }
+                else id = await C.creer({ pseudo: meta.pseudo || email.split('@')[0].replace(/[^A-Za-z0-9_.-]/g, '').slice(0, 20).padEnd(3, '0'), prenom: meta.prenom || 'Élève', nomFamille: meta.nom || 'Révisio', email, mdp, mdp2: mdp, cloud: { uid: s.uid } }, true).catch(() => null);
+                if (!id) throw new Error('Impossible de créer le compte sur cet appareil.');
+              } else { const r = await C.connecter(email, mdp); if (!r.ok) await C.remplacerMdp(id, mdp); }
+              err.textContent = 'Récupération de ta progression…';
+              await REV.Cloud.recuperer(id, s).catch(() => {});
+            } catch (x) { if (!x.reseau) throw x; /* hors ligne : on essaie le compte de l'appareil */ }
+          }
+        }
+        if (!id) { const r = await C.connecter(ident, mdp); if (!r.ok) throw new Error(r.err); id = r.id; }
+        C.ouvrir(id, rester);
+      } catch (x) { err.textContent = x.message || 'Connexion impossible.'; occupe(f, false); $('#cx-mdp', main).value = ''; $('#cx-mdp', main).focus(); }
     };
-    $$('[data-id]', main).forEach((b) => (b.onclick = () => { const c = l.find((x) => x.id === b.dataset.id); if (c.pin) demanderCode(c); else C.ouvrir(c.id); }));
-    if (verrou) demanderCode(verrou);
-    $('#cx-creer', main).onclick = async () => {
-      const nom = $('#cx-nom').value.trim(), pin = $('#cx-pin').value.trim();
-      if (!nom) return U.toast('Indique un prénom ou un pseudo');
-      if (pin && pin.length < 4) return U.toast('Le code doit faire au moins 4 caractères');
-      C.ouvrir(await C.creer(nom, pin));
+    if (CL()) $('#cx-oubli', main).onclick = async () => {
+      const email = (await U.demander('Ton adresse e-mail : tu vas recevoir un lien pour choisir un nouveau mot de passe.', $('#cx-id', main).value.includes('@') ? $('#cx-id', main).value : '')) || '';
+      if (!email) return; if (C.valider.email(email)) return U.toast('Adresse e-mail invalide.');
+      try { await REV.Cloud.oubli(email.trim().toLowerCase()); } catch { /* même message dans tous les cas */ }
+      U.toast('Si un compte existe avec cette adresse, un e-mail vient d\'être envoyé.');
     };
-    $('#cx-import', main).onclick = async () => { try { C.ouvrir(await C.importerCode($('#cx-transfert').value)); } catch (e) { U.toast(e.message || 'Code invalide'); } };
+
+    /* --- création --- */
+    $('#cx-up', main).onsubmit = async (e) => {
+      e.preventDefault(); const f = e.target; const err = $('#up-err', main); err.textContent = '';
+      const i = infosForm(f);
+      const pb = C.verifierInfos(i); if (pb) { err.textContent = pb; return; }
+      if (!$('#f-cgu', main).checked) { err.textContent = 'Coche la case pour accepter l\'enregistrement de tes données.'; return; }
+      occupe(f, true); err.textContent = 'Création du compte…';
+      try {
+        if (CL()) {
+          const r = await REV.Cloud.inscrire(i);
+          i.cloud = { uid: r.uid };
+          const id = await C.creer(i);
+          if (r.aConfirmer) { f.innerHTML = `<h3>Plus qu'une étape</h3><p>Un e-mail de confirmation vient d'être envoyé à <b>${esc(i.email)}</b>. Clique sur le lien qu'il contient, puis reviens te connecter.</p><p class="note">Tu peux déjà utiliser l'appli sur cet appareil ; la synchronisation démarrera après la confirmation.</p><button class="btn" type="button" id="up-go">Commencer sur cet appareil</button>`; $('#up-go', main).onclick = () => C.ouvrir(id, false); return; }
+          sessionStorage.setItem('revisio.cloudsess', JSON.stringify(r.session));
+          C.ouvrir(id, false);
+        } else C.ouvrir(await C.creer(i), false);
+      } catch (x) { err.textContent = x.message || 'Création impossible.'; occupe(f, false); }
+    };
+
+    /* --- transfert --- */
+    $('#cx-import', main).onclick = async () => {
+      const err = $('#tr-err', main); err.textContent = 'Import…';
+      try { C.ouvrir(await C.importerCode($('#cx-transfert', main).value, $('#cx-trmdp', main).value), false); } catch (x) { err.textContent = x.message || 'Code invalide.'; }
+    };
+  }
+  async function fetchProfil(s) {
+    try { const r = await fetch(REV.CONFIG.supabaseUrl + '/rest/v1/profils?select=pseudo,prenom,nom&id=eq.' + encodeURIComponent(s.uid), { headers: { apikey: REV.CONFIG.supabaseKey, Authorization: 'Bearer ' + s.access }, credentials: 'omit' }); const l = await r.json(); return Array.isArray(l) ? l[0] : null; } catch { return null; }
+  }
+  const confidentialite = () => `<h3 style="margin-top:0">Confidentialité</h3>
+    <p>Révisio enregistre : ton nom d'utilisateur, ton prénom, ton nom, ton adresse e-mail et ta progression (réponses, notes, réglages). Ton mot de passe n'est jamais enregistré en clair : seule une empreinte impossible à inverser est gardée.</p>
+    <p>${CL() ? 'Ces données sont stockées sur l\'appareil et sur le serveur de Révisio (Supabase, hébergé dans l\'Union européenne si le projet est créé en région UE), uniquement pour faire fonctionner ton compte et synchroniser tes appareils.' : 'Ces données restent sur cet appareil : rien n\'est envoyé sur Internet (sauf si tu utilises toi-même le cours particulier IA avec ta propre clé).'} Elles ne sont ni vendues ni utilisées pour de la publicité.</p>
+    <p>Tu peux à tout moment exporter tes données (Réglages) ou supprimer ton compte et toutes ses données (Réglages → Mon compte).</p>`;
+
+  /* comptes des versions précédentes : on demande les informations manquantes et un vrai mot de passe */
+  function ecranCompleter(main) {
+    const c = C.actif();
+    main.innerHTML = `<div class="cx"><h1>Sécurise ton compte</h1>
+      <p class="sub">Révisio demande maintenant un nom d'utilisateur, ton prénom, ton nom, ton adresse e-mail et un mot de passe. Ta progression est conservée.</p>
+      <form class="card" id="cp-form">${formInfos({ pseudo: c.pseudo || (/^[A-Za-z0-9_.-]{3,20}$/.test(c.nom) ? c.nom : ''), prenom: c.prenom || '', nomFamille: c.nomFamille || '', email: c.email || '' })}
+        <button class="btn" type="submit">Enregistrer</button><button class="btn ghost" type="button" id="cp-sortir">Changer de compte</button><p class="note" id="cp-err" role="alert"></p></form></div>`;
+    oeil(main); brancherJauge($('#cp-form', main), '#f-mdp');
+    $('#cp-sortir', main).onclick = () => C.fermer();
+    $('#cp-form', main).onsubmit = async (e) => {
+      e.preventDefault(); const err = $('#cp-err', main); const i = infosForm(e.target);
+      try {
+        err.textContent = 'Enregistrement…';
+        if (CL()) { try { const r = await REV.Cloud.inscrire(i); i.cloud = { uid: r.uid }; if (r.session) sessionStorage.setItem('revisio.cloudsess', JSON.stringify(r.session)); } catch (x) { if (!x.reseau) throw x; } }
+        await C.completer(c.id, i); location.reload();
+      } catch (x) { err.textContent = x.message; }
+    };
   }
 
   /* bloc « Mon compte » des réglages */
   function blocCompte() {
     const c = S.compte; if (!c) return '';
     return `<div class="card" style="margin-top:14px" id="mon-compte"><h3>Mon compte</h3>
-      <div class="row"><span class="avatar" style="background:${c.couleur};color:#fff">${esc(c.nom[0] || '?')}</span><b style="flex:1">${esc(c.nom)}</b>
-        <button class="btn small sec" id="cp-nom">Renommer</button><button class="btn small sec" id="cp-pin">${c.pin ? 'Changer le code' : 'Ajouter un code'}</button><button class="btn small sec" id="cp-out">Changer de compte</button></div>
-      <p class="note">Pour retrouver ce compte sur un autre appareil (ordinateur, téléphone), copie son code de transfert puis colle-le sur l'autre appareil, à l'écran de connexion.</p>
-      <div class="row"><button class="btn small" id="cp-code">Copier le code de transfert</button><button class="btn small ko" id="cp-del">Supprimer ce compte</button></div></div>`;
+      <div class="row"><span class="avatar" style="background:${/^#[0-9a-fA-F]{6}$/.test(c.couleur) ? c.couleur : '#24489C'};color:#fff">${esc((c.pseudo || c.nom || '?')[0])}</span>
+        <div style="flex:1"><b>${esc(c.prenom || '')} ${esc(c.nomFamille || '')}</b> <span class="note">@${esc(c.pseudo || c.nom)}</span><br><span class="note">${esc(c.email || '')}</span></div></div>
+      <p class="note">${c.cloud ? `Compte en ligne : progression synchronisée entre tes appareils. État : <b id="cloud-etat">${esc(REV.Cloud.statut() || '…')}</b>` : CL() ? 'Compte enregistré seulement sur cet appareil.' : 'Compte enregistré sur cet appareil (mot de passe protégé). Pour le retrouver ailleurs, utilise le code de transfert.'}</p>
+      <div class="row"><button class="btn small sec" id="cp-infos">Modifier mes informations</button><button class="btn small sec" id="cp-mdp">Changer le mot de passe</button><button class="btn small sec" id="cp-out">Se déconnecter</button>${c.cloud && CL() ? '<button class="btn small sec" id="cp-sync">Synchroniser maintenant</button>' : ''}</div>
+      <div id="cp-zone"></div>
+      <p class="note">Pour retrouver ce compte sur un autre appareil sans Internet, copie son code de transfert puis colle-le sur l'autre appareil (le mot de passe sera demandé).</p>
+      <div class="row"><button class="btn small" id="cp-code">Copier le code de transfert</button><button class="btn small ko" id="cp-del">Supprimer mon compte</button></div></div>`;
   }
   function brancherCompte() {
     const c = S.compte; if (!c || !$('#mon-compte')) return;
-    $('#cp-nom').onclick = async () => { const n = await U.demander('Nouveau nom du compte :', c.nom); if (n && n.trim()) { C.renommer(c.id, n.trim()); location.reload(); } };
-    $('#cp-pin').onclick = async () => { const n = await U.demander('Nouveau code (laisser vide pour retirer le code) :', ''); if (n === null) return; if (n && n.length < 4) return U.toast('Au moins 4 caractères'); await C.changerCode(c.id, n); U.toast(n ? 'Code enregistré' : 'Code retiré'); location.reload(); };
-    $('#cp-out').onclick = () => C.fermer();
+    const zone = $('#cp-zone');
+    $('#cp-infos').onclick = () => {
+      zone.innerHTML = `<form class="cx-mini" id="cp-f"><div class="form-2">${champ('f-prenom', 'Prénom', 'text', 'given-name', `maxlength="40" value="${esc(c.prenom || '')}"`)}${champ('f-nom', 'Nom', 'text', 'family-name', `maxlength="40" value="${esc(c.nomFamille || '')}"`)}</div>
+        ${champ('f-pseudo', 'Nom d\'utilisateur', 'text', 'username', `maxlength="20" value="${esc(c.pseudo || '')}"`)}${champ('f-email', 'Adresse e-mail', 'email', 'email', `maxlength="254" value="${esc(c.email || '')}" ${c.cloud && CL() ? 'readonly title="Adresse du compte en ligne"' : ''}`)}
+        <div class="row"><button class="btn small" type="submit">Enregistrer</button><span class="note" id="cp-ferr"></span></div></form>`;
+      $('#cp-f').onsubmit = (e) => { e.preventDefault(); try { C.modifier(c.id, { pseudo: $('#f-pseudo').value, prenom: $('#f-prenom').value, nomFamille: $('#f-nom').value, email: $('#f-email').value }); location.reload(); } catch (x) { $('#cp-ferr').textContent = x.message; } };
+    };
+    $('#cp-mdp').onclick = () => {
+      zone.innerHTML = `<form class="cx-mini" id="cp-m">${champ('m-a', 'Mot de passe actuel', 'password', 'current-password')}${champ('f-mdp', 'Nouveau mot de passe', 'password', 'new-password', 'maxlength="128"')}${jauge()}${champ('m-b', 'Confirme le nouveau mot de passe', 'password', 'new-password')}
+        <div class="row"><button class="btn small" type="submit">Changer</button><span class="note" id="cp-merr"></span></div>${c.cloud && CL() ? '<p class="note">Pour le compte en ligne, utilise aussi « Mot de passe oublié » sur l\'écran de connexion pour changer le mot de passe du serveur.</p>' : ''}</form>`;
+      brancherJauge(zone, '#f-mdp');
+      $('#cp-m').onsubmit = async (e) => { e.preventDefault(); try { await C.changerMdp(c.id, $('#m-a').value, $('#f-mdp').value, $('#m-b').value); U.toast('Mot de passe changé'); zone.innerHTML = ''; } catch (x) { $('#cp-merr').textContent = x.message; } };
+    };
+    $('#cp-out').onclick = async () => { if (REV.Cloud && c.cloud) { try { await REV.Cloud.envoyer(); } catch { /* rien */ } await REV.Cloud.deconnexion(); } C.fermer(); };
+    if ($('#cp-sync')) $('#cp-sync').onclick = async () => { try { await REV.Cloud.envoyer(); U.toast('Progression envoyée'); } catch (x) { U.toast(x.message); } };
     $('#cp-code').onclick = async () => U.copy(await C.codeTransfert(c.id));
-    $('#cp-del').onclick = async () => { if (await U.confirmer(`Supprimer définitivement le compte « ${c.nom} » et toute sa progression sur cet appareil ?`, { ok: 'Supprimer', danger: true })) { C.supprimer(c.id); C.fermer(); } };
+    $('#cp-del').onclick = async () => {
+      const mdp = await U.demander(`Supprimer définitivement le compte « ${c.pseudo || c.nom} » et toute sa progression${c.cloud && CL() ? ' (sur cet appareil ET sur le serveur)' : ' sur cet appareil'} ? Tape ton mot de passe pour confirmer.`, '', true);
+      if (mdp === null) return;
+      try {
+        if (c.cloud && CL()) { const r = await C.verifier(c.id, mdp); if (!r) throw new Error('Mot de passe incorrect.'); await REV.Cloud.supprimerCompte(); }
+        await C.supprimer(c.id, mdp); C.fermer();
+      } catch (x) { U.toast(x.message); }
+    };
   }
 
   /* ================= QUIZ DE NIVEAU ================= */
@@ -64,8 +198,9 @@
     $('#nv-go', main).onclick = () => {
       const sections = [];
       for (const m of mats) {
-        const nivs = Object.keys(REV.data[m] || {}).filter((n) => ORDRE.indexOf(n) <= ORDRE.indexOf(p.niveau)).sort((a, b) => ORDRE.indexOf(a) - ORDRE.indexOf(b));
-        const avant = nivs.filter((n) => n !== p.niveau).slice(-1)[0];
+        const bn = REV.base(p.niveau);
+        const nivs = Object.keys(REV.data[m] || {}).filter((n) => ORDRE.indexOf(n) <= ORDRE.indexOf(bn)).sort((a, b) => ORDRE.indexOf(a) - ORDRE.indexOf(b));
+        const avant = nivs.filter((n) => n !== bn).slice(-1)[0];
         const pool = [...(avant ? U.sample(REV.chapitres(m, avant), 1) : []), ...U.sample(REV.chapitres(m, p.niveau), avant ? 2 : 3)];
         const qs = pool.map((c) => REV.Quiz.chapitre(c, 1)[0]).filter(Boolean);
         if (qs.length) sections.push({ titre: nomMat(m), pts: qs.length, questions: qs, m });
@@ -214,5 +349,5 @@
     };
   }
 
-  REV.Parcours = { ecranConnexion, ecranNiveau, ecranSuivi, blocCompte, brancherCompte, panneauDigipad, rapprocher, lireZip };
+  REV.Parcours = { ecranConnexion, ecranCompleter, ecranNiveau, ecranSuivi, blocCompte, brancherCompte, panneauDigipad, rapprocher, lireZip };
 })();

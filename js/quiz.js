@@ -200,7 +200,7 @@ REV.Quiz = (() => {
       bilan.innerHTML = `<div class="row"><div class="big-score">${fr(res.note, 1)}/20</div><div><b>${res.bonnes}/${n}</b> bonnes réponses · durée ${U.fmtTime(res.duree)}<br>
         ${c.attente ? `<span class="tag warn">${c.attente} feuille(s) à évaluer</span> ` : ''}${faibles.length ? `À retravailler : ${faibles.map((f) => `<span class="tag ko">${esc(f)}</span>`).join('')}` : '<span class="tag ok">Aucun point faible repéré</span>'}</div>
         <span class="spacer"></span>${c.attente && REV.IA.dispo() ? '<button class="btn small" id="qz-ia-all">Corriger toutes mes feuilles par l\'IA</button>' : ''}
-        <button class="btn ghost small" id="qz-pad">Copier le bilan pour Digipad</button><button class="btn ghost small" onclick="window.print()">Imprimer / PDF</button></div>
+        <button class="btn ghost small" id="qz-pad">Copier le bilan pour Digipad</button><button class="btn ghost small" data-print>Imprimer / PDF</button></div>
         ${c.attente && !REV.IA.dispo() ? '<p class="note">Compare chaque feuille à la correction et clique sur Juste / En partie / Faux : la note se met à jour.</p>' : ''}`;
       U.$('#qz-pad', el).onclick = () => U.copy(REV.Digipad.texteBilan(res));
       const all = U.$('#qz-ia-all', el);

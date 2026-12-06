@@ -27,7 +27,7 @@
       ${REV.Explique ? REV.Explique.bilanErreurs() : ''}
       ${L.length ? `<div class="row" style="margin-bottom:16px"><button class="btn" data-go="">${icon('refresh')}Refaire 10 erreurs</button>${Object.keys(parMat).map((m) => `<button class="btn sec small" data-go="${m}">${esc(m === 'autre' ? 'Exercices' : nomMat(m))} (${parMat[m].length})</button>`).join('')}</div>
         <div id="zone"></div>
-        <table><tr><th>Question</th><th>Matière</th><th>Ratée le</th><th></th></tr>${L.slice(0, 80).map((e, i) => `<tr><td>${esc(e.q.q.split('\n')[0].slice(0, 110))}</td><td class="note">${esc(matiereDe(e.q.cle) ? nomMat(matiereDe(e.q.cle)) : (e.q.origine || ''))}</td><td class="note">${e.date}</td><td><button class="btn small sec" data-del="${i}" aria-label="Retirer">${icon('x')}</button></td></tr>`).join('')}</table>`
+        <table><tr><th>Question</th><th>Matière</th><th>Ratée le</th><th></th></tr>${L.slice(0, 80).map((e, i) => `<tr><td>${esc(e.q.q.split('\n')[0].slice(0, 110))}</td><td class="note">${esc(matiereDe(e.q.cle) ? nomMat(matiereDe(e.q.cle)) : (e.q.origine || ''))}</td><td class="note">${esc(e.date)}</td><td><button class="btn small sec" data-del="${i}" aria-label="Retirer">${icon('x')}</button></td></tr>`).join('')}</table>`
         : '<div class="card"><p style="margin:0">Le carnet est vide. Les questions que tu rates en exercice ou en contrôle apparaîtront ici.</p></div>'}`;
     $$('[data-go]', main).forEach((b) => (b.onclick = () => {
       const pool = (b.dataset.go ? parMat[b.dataset.go] : L).slice(0, 10).map((e) => ({ ...e.q, erreurId: e.id }));
@@ -84,7 +84,7 @@
   function ecranFormulaires(main) {
     const noms = Object.keys(REV.formulaires);
     main.innerHTML = `<div class="page-head"><h1>Formulaires</h1><p class="sub" style="margin:0">Les formules à connaître par cœur, regroupées. Imprime-les ou recopie-les : les écrire à la main aide à les retenir.</p></div>
-      <div class="row noprint" style="margin-bottom:14px"><button class="btn sec" onclick="window.print()">${icon('print')}Imprimer</button></div>
+      <div class="row noprint" style="margin-bottom:14px"><button class="btn sec" data-print>${icon('print')}Imprimer</button></div>
       ${noms.map((n) => `<div class="card formulaire" style="margin-bottom:16px"><h2 style="margin-top:0">${esc(n)}</h2><table>${REV.formulaires[n].map(([a, b]) => `<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('')}</table></div>`).join('')}`;
   }
 

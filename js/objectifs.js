@@ -40,6 +40,9 @@
     ['erreurs', 'Rien ne m\'échappe', 'Corriger 10 erreurs du carnet', (d) => (d.erreursCorrigees || 0) >= 10],
     ['maitre', 'Maître d\'un chapitre', 'Atteindre 90 % de maîtrise sur un chapitre (10 réponses ou plus)', (d) => Object.values(d.progres).some((p) => p.recents.length >= 10 && p.recents.reduce((a, b) => a + b, 0) / p.recents.length >= 0.9)],
     ['seize', 'Mention très bien', 'Obtenir au moins 16/20 à un contrôle', (d) => d.historique.some((h) => h.note >= 16)],
+    ['aventure', 'Aventurier(e)', 'Terminer une leçon du mode Aventure', (d) => ((d.aventure || {}).lecons || 0) >= 1],
+    ['boss', 'Tueur de boss', 'Battre un boss en Aventure', (d) => ((d.aventure || {}).boss || 0) >= 1],
+    ['etoiles30', 'Ciel étoilé', 'Réunir 30 étoiles en Aventure', (d) => Object.values((d.aventure || {}).etoiles || {}).reduce((a, b) => a + b, 0) >= 30],
     ['objectif', 'Objectif atteint', 'Atteindre un de ses objectifs', (d) => d.objectifs.some((o) => Object.keys(o.atteints || {}).length)],
   ];
   /* vérifie objectifs et badges ; récompense une seule fois chaque réussite */
