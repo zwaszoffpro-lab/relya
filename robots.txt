@@ -1,2 +1,3 @@
 User-agent: *
 Allow: /
+Sitemap: https://revisioapp.pages.dev/sitemap.xml
