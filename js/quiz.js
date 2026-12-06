@@ -5,7 +5,7 @@ REV.Quiz = (() => {
   /* --- fabrication --- */
   const depuisGen = (gid, cle) => {
     const g = REV.G[gid]; if (!g) return null;
-    try { const q = g.f(); return { ...q, cle: cle || 'gen:' + gid, origine: g.nom }; } catch (e) { console.error(gid, e); return null; }
+    try { const q = g.f(); return { ...q, gid, cle: cle || 'gen:' + gid, origine: g.nom }; } catch (e) { console.error(gid, e); return null; }
   };
   const depuisQcm = ([q, choix, bonne, sol], cle, origine) => {
     const ordre = shuffle(choix.map((_, i) => i));
@@ -89,6 +89,7 @@ REV.Quiz = (() => {
         ${q.type === 'choix'
           ? `<div class="choices">${q.choix.map((c, j) => `<button class="choice" data-j="${j}">${esc(c)}</button>`).join('')}</div><button class="btn ghost small brouillon noprint" style="margin-top:8px">Brouillon</button>`
           : `<div class="row"><input type="text" class="rep" style="width:240px"><span class="note u">${q.unite ? esc(q.unite) : ''}</span>${ctrl ? '' : '<button class="btn small verif">Vérifier</button>'}</div>`}
+        ${!ctrl && REV.Explique && REV.Explique.indices(q).length ? '<div class="ind noprint"><button class="btn ghost small b-ind">Un indice</button></div>' : ''}
         <div class="f-slot"></div><div class="fb"></div></div>`;
     });
     body.innerHTML = html;
@@ -126,7 +127,8 @@ REV.Quiz = (() => {
     };
     /* affiche la correction ; pour une feuille sans résultat tapé : boutons d'évaluation */
     const montrer = (i) => {
-      const q = qs[i], b = box(i); corrige[i] = true;
+      const q = qs[i], b = box(i); corrige[i] = true; const premier = credit[i] === null;
+      const ind = b.querySelector('.ind'); if (ind) ind.querySelectorAll('button').forEach((x) => x.remove());
       const manus = !(reps[i] !== null && reps[i] !== '') && aEcrit(i) && q.type !== 'choix';
       const ok = manus ? null : juste(q, reps[i]);
       if (q.type === 'choix') b.querySelectorAll('.choice').forEach((x, j) => { x.disabled = true; if (j === q.bonne) x.classList.add('good'); else if (j === reps[i]) x.classList.add('bad'); });
@@ -137,8 +139,10 @@ REV.Quiz = (() => {
           <div class="manus-eval noprint"><span class="note">Évalue ta feuille :</span>
             <button class="btn small ok" data-ev="1">Juste</button><button class="btn small ghost" data-ev="0.5">½ En partie</button><button class="btn small ko" data-ev="0">Faux</button>
             ${REV.IA.dispo() ? '<button class="btn small ghost" data-ev="ia">Faire corriger par l\'IA</button>' : ''}<span class="note ev-res"></span></div>`;
+        if (REV.Explique) REV.Explique.ajouter(fb, q, null, null, false);
       } else {
         fb.innerHTML = `<div class="feedback ${ok ? 'good' : 'bad'}">${ok ? 'Juste !' : ok === null ? 'Sans réponse.' : 'Faux.'} Réponse attendue : <b>${esc(bonneReponse(q))}</b>\n\n${esc(q.sol || '')}</div>`;
+        if (REV.Explique) REV.Explique.ajouter(fb, q, reps[i], ok, premier);
         if (ok !== null || ctrl) fixer(i, ok ? 1 : 0, 'auto');
       }
     };
@@ -153,7 +157,13 @@ REV.Quiz = (() => {
     };
 
     body.addEventListener('click', (e) => {
-      const b = e.target.closest('.choice'); const bx = e.target.closest('.question'); if (!bx) return; const i = +bx.dataset.i;
+      const b = e.target.closest('.choice'); const bx = e.target.closest('.question'); if (!bx || bx.dataset.i === undefined) return; const i = +bx.dataset.i;
+      if (e.target.closest('.b-ind')) {
+        const L = REV.Explique.indices(qs[i]); const zi = bx.querySelector('.ind'); const k = zi.querySelectorAll('.expl-ind').length;
+        e.target.closest('.b-ind').insertAdjacentHTML('beforebegin', `<div class="expl-ind"><b>Indice ${k + 1}${L.length > 1 ? '/' + L.length : ''} :</b> ${esc(L[k])}</div>`);
+        if (k + 1 >= L.length) e.target.closest('.b-ind').remove(); else e.target.closest('.b-ind').textContent = 'Un autre indice';
+        return;
+      }
       if (e.target.closest('.brouillon')) { creerFeuille(i); e.target.closest('.brouillon').remove(); return; }
       const ev = e.target.closest('[data-ev]');
       if (ev) { if (ev.dataset.ev === 'ia') evaluerIA(i); else { const c = +ev.dataset.ev; fixer(i, c, 'eleve'); bx.querySelector('.ev-res').textContent = `Noté : ${c === 1 ? 'juste' : c === 0 ? 'faux' : 'à moitié'} (tu peux changer)`; } return; }
@@ -166,8 +176,8 @@ REV.Quiz = (() => {
       }
       if (e.target.classList.contains('verif')) { reps[i] = bx.querySelector('.rep').value; majCompteur(); montrer(i); }
     });
-    body.addEventListener('input', (e) => { if (e.target.classList.contains('rep')) { reps[+e.target.closest('.question').dataset.i] = e.target.value; majCompteur(); } });
-    body.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.classList.contains('rep') && !ctrl) { const i = +e.target.closest('.question').dataset.i; reps[i] = e.target.value; montrer(i); } });
+    body.addEventListener('input', (e) => { if (e.target.classList.contains('rep') && e.target.closest('.question[data-i]')) { reps[+e.target.closest('.question').dataset.i] = e.target.value; majCompteur(); } });
+    body.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.classList.contains('rep') && e.target.closest('.question[data-i]') && !ctrl) { const i = +e.target.closest('.question').dataset.i; reps[i] = e.target.value; montrer(i); } });
 
     /* note : points des réponses justes (ou part évaluée des feuilles), pénalité éventuelle sur les mauvaises réponses saisies */
     const calcul = () => {
@@ -218,5 +228,5 @@ REV.Quiz = (() => {
     return { finir };
   }
 
-  return { chapitre, chapitres, gens, depuisGen, lancer, juste, bonneReponse };
+  return { chapitre, chapitres, gens, depuisGen, lancer, juste, bonneReponse, enonceHtml };
 })();

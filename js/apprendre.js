@@ -10,8 +10,8 @@
       if (!q || !q.q) return; const L = S.d.erreurs;
       const id = 'e' + Math.abs([...q.q].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7)).toString(36);
       if (L.some((x) => x.id === id)) return;
-      const { cle, origine, type, choix, bonne, a, tol, unite, sol } = q;
-      L.unshift({ id, date: U.today(), reussites: 0, q: { q: q.q, cle, origine, type, choix, bonne, a, tol, unite, sol } });
+      const { cle, origine, type, choix, bonne, a, tol, unite, sol, gid } = q;
+      L.unshift({ id, date: U.today(), reussites: 0, q: { q: q.q, cle, origine, type, choix, bonne, a, tol, unite, sol, gid } });
       if (L.length > 300) L.length = 300; S.save();
     },
     reussie(id) {
@@ -24,6 +24,7 @@
     const L = S.d.erreurs; const parMat = {};
     L.forEach((e) => { const m = matiereDe(e.q.cle) || 'autre'; (parMat[m] ||= []).push(e); });
     main.innerHTML = `<div class="page-head"><h1>Carnet d'erreurs</h1><p class="sub" style="margin:0">Chaque question ratée est notée ici. Quand tu la réussis deux fois, elle sort du carnet. Refaire ses erreurs est l'une des façons les plus efficaces de progresser.</p></div>
+      ${REV.Explique ? REV.Explique.bilanErreurs() : ''}
       ${L.length ? `<div class="row" style="margin-bottom:16px"><button class="btn" data-go="">${icon('refresh')}Refaire 10 erreurs</button>${Object.keys(parMat).map((m) => `<button class="btn sec small" data-go="${m}">${esc(m === 'autre' ? 'Exercices' : nomMat(m))} (${parMat[m].length})</button>`).join('')}</div>
         <div id="zone"></div>
         <table><tr><th>Question</th><th>Matière</th><th>Ratée le</th><th></th></tr>${L.slice(0, 80).map((e, i) => `<tr><td>${esc(e.q.q.split('\n')[0].slice(0, 110))}</td><td class="note">${esc(matiereDe(e.q.cle) ? nomMat(matiereDe(e.q.cle)) : (e.q.origine || ''))}</td><td class="note">${e.date}</td><td><button class="btn small sec" data-del="${i}" aria-label="Retirer">${icon('x')}</button></td></tr>`).join('')}</table>`
@@ -34,6 +35,7 @@
       $('#zone', main).scrollIntoView({ behavior: 'smooth' });
     }));
     $$('[data-del]', main).forEach((b) => (b.onclick = () => { L.splice(+b.dataset.del, 1); S.save(); ecranErreurs(main); }));
+    if (REV.Explique) REV.Explique.brancherBilan(main, () => ecranErreurs(main));
   }
 
   /* ===== NOTES PERSONNELLES ===== */

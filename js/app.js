@@ -150,6 +150,9 @@
         <a class="btn ghost" href="#classe/chap/${c.id}">Je n'ai pas compris</a>
         <button class="btn ghost" id="b-recite">Je récite de mémoire</button>
         <button class="btn ghost" id="b-carte">Carte mentale</button>
+        ${(c.g || []).length ? '<button class="btn ghost" id="b-expl">Exercice expliqué</button>' : ''}
+        <button class="btn ghost" id="b-trous">Texte à trous</button>
+        <button class="btn ghost" id="b-oral">Interrogation orale</button>
         ${REV.IA.dispo() ? '<button class="btn ghost" id="b-ia">QCM inédit (IA)</button>' : ''}
       </div>
       ${REV.Cours.bloc(c)}
@@ -162,6 +165,9 @@
     REV.Notes.brancher(c.id); REV.Cours.brancher(main); REV.Outils2.brancherEcoute(main);
     $('#b-recite').onclick = () => REV.Outils2.recite($('#zone'), c);
     $('#b-carte').onclick = () => REV.Outils2.carte($('#zone'), c, m);
+    if ($('#b-expl')) $('#b-expl').onclick = () => REV.Explique.exempleCorrige($('#zone'), c);
+    $('#b-trous').onclick = () => REV.Outils3.trous($('#zone'), c);
+    $('#b-oral').onclick = () => REV.Outils3.oral($('#zone'), c);
     $('#b-pad').onclick = () => U.copy(REV.Digipad.texteFiche(c, m, n));
     $('#b-dl').onclick = () => U.download(`fiche-${c.t.replace(/[^\w]+/g, '-')}.txt`, REV.Digipad.texteFiche(c, m, n));
     const zone = $('#zone');

@@ -291,3 +291,33 @@ h1 .sym,h2 .sym,h3 .sym,b .sym,strong .sym,.btn .sym{stroke-width:2.4}
 .carte{display:block;width:100%;min-width:640px;height:auto}
 .cn:focus{outline:none}.cn:focus rect{stroke-width:3}
 @media print{.carte-box{border:0;background:none}.carte{min-width:0}}
+
+/* ===== explication des exercices ===== */
+.expl{margin-top:10px}
+.expl-btns{gap:6px;flex-wrap:wrap}
+.expl-diag{background:var(--warn-soft);border-left:3px solid var(--warn);border-radius:6px;padding:10px 12px;margin:0 0 10px;white-space:normal}
+.expl-zone:not(:empty){margin-top:10px}
+.expl-pas{margin:0;padding-left:1.6em;counter-reset:none}
+.expl-pas li{background:var(--panel2);border-radius:6px;padding:7px 10px;margin:0 0 6px;white-space:pre-wrap;animation:expl-in .25s ease}
+.expl-meth{background:var(--prim-soft);border-radius:8px;padding:10px 14px}
+.expl-meth ol,.expl-meth ul{margin:6px 0 0;padding-left:1.4em}
+.expl-meth li{margin:3px 0}
+.expl-meth summary{cursor:pointer}
+.expl-ind{background:var(--prim-soft);border-radius:6px;padding:7px 10px;margin:0 0 6px}
+.ind{margin-top:8px}
+.question.mini{margin:6px 0;border-left-color:var(--accent)}
+@keyframes expl-in{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
+/* texte à trous */
+.tr-liste{padding-left:1.4em;line-height:2.1}
+.tr-liste li{margin:0 0 8px}
+.tr-in{display:inline-block;margin:0 4px;padding:2px 6px;border:0;border-bottom:2px solid var(--accent);border-radius:0;background:transparent;font:inherit;color:inherit}
+.tr-in.ok{border-bottom-color:var(--ok);color:var(--ok)}.tr-in.ko{border-bottom-color:var(--ko);color:var(--ko);text-decoration:line-through}
+.tr-ind{margin-left:4px;padding:1px 8px}
+/* interrogation orale */
+.oral-q{font-size:19px;font-weight:600;margin:12px 0;padding:14px 16px;background:var(--panel2);border-radius:8px}
+.oral .row label{display:inline-flex;gap:6px;align-items:center}
+.or-l{display:flex;gap:8px;align-items:flex-start;padding:7px 4px;border-bottom:1px dashed var(--line);cursor:pointer}
+.or-l input{margin-top:4px}
+.oral audio{width:100%;max-width:420px}
+.diag-l{margin:10px 0}.diag-l .bar{margin:4px 0}
+@media print{.expl-btns,.b-ind{display:none}}
