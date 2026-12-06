@@ -1,12 +1,13 @@
-/* Révisio — identité « cahier d'écolier » : papier, encre bleue, marge rouge.
+/* Relya — identité « cahier d'écolier » : papier, encre bleue, marge rouge.
    Titres en Source Serif 4, texte en Atkinson Hyperlegible (police conçue pour la lisibilité). */
 :root{
   --bg:#F7F5EF; --panel:#FFFFFF; --panel2:#F0EDE4; --text:#1E2433; --muted:#626979; --line:#E1DCD0;
   --accent:#24489C; --accent2:#3A5FB8; --prim-soft:#E9EEF8; --corail:#C2412F; --corail-soft:#F8E7E3;
   --ok:#2C7A4B; --ok-soft:#E3F1E8; --ko:#B5372B; --ko-soft:#F7E4E1; --warn:#A8701A; --warn-soft:#F6EBD6;
   --nuit:#1E2433; --nuit-txt:#C9CDD8; --side:#EFECE3; --marge:#E3A49B;
-  --shadow:0 1px 2px rgba(30,36,51,.06); --shadow2:0 6px 24px rgba(30,36,51,.12);
-  --r-s:6px; --r-m:8px; --r-l:10px; --radius:8px;
+  --shadow:0 1px 2px rgba(30,36,51,.05),0 2px 8px rgba(30,36,51,.04); --shadow2:0 8px 28px rgba(30,36,51,.12);
+  --surligneur:#F6C945; --surligneur-soft:rgba(246,201,69,.42);
+  --r-s:8px; --r-m:12px; --r-l:16px; --radius:12px;
   --font:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --serif:"Source Serif 4",Georgia,"Times New Roman",serif;
   color-scheme:light;
@@ -18,6 +19,7 @@
     --ok:#6CC58F; --ok-soft:#1C3326; --ko:#EF7D70; --ko-soft:#3A2020; --warn:#E0A852; --warn-soft:#3A2E17;
     --nuit:#0F1115; --nuit-txt:#B8BCC7; --side:#1A1D23; --marge:#6B3A35;
     --shadow:0 1px 2px rgba(0,0,0,.3); --shadow2:0 8px 28px rgba(0,0,0,.45); color-scheme:dark;
+    --surligneur:#E9BE45; --surligneur-soft:rgba(233,190,69,.26);
   }
 }
 :root[data-theme="dark"]{
@@ -26,6 +28,7 @@
   --ok:#6CC58F; --ok-soft:#1C3326; --ko:#EF7D70; --ko-soft:#3A2020; --warn:#E0A852; --warn-soft:#3A2E17;
   --nuit:#0F1115; --nuit-txt:#B8BCC7; --side:#1A1D23; --marge:#6B3A35;
   --shadow:0 1px 2px rgba(0,0,0,.3); --shadow2:0 8px 28px rgba(0,0,0,.45); color-scheme:dark;
+  --surligneur:#E9BE45; --surligneur-soft:rgba(233,190,69,.26);
 }
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
@@ -405,3 +408,77 @@ h1 .sym,h2 .sym,h3 .sym,b .sym,strong .sym,.btn .sym{stroke-width:2.4}
 .don{display:flex;flex-direction:column;padding:10px 14px;border:1px solid var(--line);border-radius:var(--r-m);text-decoration:none;color:var(--text);background:var(--panel2)}
 .don:hover{border-color:var(--accent)}
 .soutien-rappel{margin-top:10px}
+
+/* ===== INTERFACE RELYA : logo, menu repliable, surligneur, cartes et boutons en relief léger ===== */
+.brand{align-items:center;gap:10px;text-decoration:none;padding:2px 8px 16px}
+.brand:hover{text-decoration:none}
+.brand .mark{display:block;width:34px;height:34px;border-radius:9px;flex:none;box-shadow:var(--shadow)}
+.brand span{display:flex;flex-direction:column;line-height:1.1}
+.brand small{margin-top:3px}
+#nav a{border-left:0;position:relative;transition:background .12s}
+#nav a.active{background:var(--panel);box-shadow:var(--shadow)}
+#nav a.active::before{content:"";position:absolute;left:-12px;top:7px;bottom:7px;width:4px;border-radius:0 4px 4px 0;background:var(--surligneur)}
+#nav .titre-nav{display:flex;align-items:center;width:100%;border:0;background:none;font:inherit;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:12px 10px 4px;cursor:pointer;text-align:left;border-radius:var(--r-s)}
+#nav .titre-nav:hover{color:var(--text)}
+#nav .titre-nav .chev{width:14px;height:14px;margin-left:auto;transition:transform .15s}
+.groupe-nav.ferme .liens-nav{display:none}
+.groupe-nav.ferme .chev{transform:rotate(-90deg)}
+.liens-nav{display:flex;flex-direction:column;gap:1px}
+#nav a.nav-soutien .ic{color:var(--corail)}
+
+/* titres de page : un coup de surligneur */
+.page-head h1{display:table;max-width:100%;background:linear-gradient(transparent 58%,var(--surligneur-soft) 58% 90%,transparent 90%);padding:0 6px;margin-left:-6px}
+.page-head{border-bottom:0;padding-bottom:4px}
+
+/* cartes et boutons */
+.card{transition:border-color .12s,box-shadow .15s,transform .15s}
+.card.click:hover,.chap:hover{box-shadow:var(--shadow2);transform:translateY(-1px)}
+.chap{transition:border-color .12s,box-shadow .15s,transform .15s}
+.btn{border-radius:10px;box-shadow:inset 0 -2px 0 rgba(0,0,0,.18);transition:background .12s,transform .08s,box-shadow .08s}
+.btn.ghost,.btn.sec{box-shadow:0 1px 0 var(--line)}
+.btn:active:not(:disabled){transform:translateY(1px);box-shadow:none}
+.chip{border-radius:999px;padding:5px 12px}
+input,select,textarea{border-radius:10px}
+.stat .overline{font-size:11px}
+.stat .val{color:var(--text)}
+.grid.stats{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+.search-btn{border-radius:999px;padding:8px 14px}
+
+/* questions : lettres A, B, C… devant les réponses */
+.choices{counter-reset:choix}
+.choice{position:relative;padding:12px 14px 12px 52px;border-radius:var(--r-m);transition:border-color .12s,background .12s}
+.choices>.choice::before{counter-increment:choix;content:counter(choix,upper-alpha);position:absolute;left:12px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);font-size:13px;font-weight:700;color:var(--muted)}
+.choices>.choice.sel::before{background:var(--accent);border-color:var(--accent);color:var(--panel)}
+.choices>.choice.good::before{background:var(--ok);border-color:var(--ok);color:var(--panel)}
+.choices>.choice.bad::before{background:var(--ko);border-color:var(--ko);color:var(--panel)}
+.question{border-radius:var(--r-l)}
+
+/* encart Aventure de l'accueil */
+.av-encart{border-left:1px solid color-mix(in srgb,var(--accent) 30%,var(--line));padding:16px 18px;background:linear-gradient(100deg,var(--prim-soft),var(--panel) 75%)}
+.av-encart:hover{box-shadow:var(--shadow2);transform:translateY(-1px)}
+.av-encart-ic{width:48px;height:48px;border-radius:14px;background:var(--accent);display:grid;place-items:center;flex:none;box-shadow:inset 0 -3px 0 rgba(0,0,0,.2)}
+.av-encart-ic .ic{width:24px;height:24px;color:var(--panel)}
+.av-encart-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.av-encart-txt b{font-family:var(--serif);font-size:20px;line-height:1.2}
+.av-quetes{display:flex;align-items:center;gap:5px;margin-top:6px}
+.av-quetes i{width:24px;height:6px;border-radius:3px;background:var(--line)}
+.av-quetes i.on{background:var(--surligneur)}
+.av-quetes .note{margin-left:6px;font-size:13px}
+
+/* écran de connexion */
+body.connexion{background-image:radial-gradient(circle at 15% 10%,var(--prim-soft),transparent 40%),radial-gradient(circle at 90% 85%,var(--surligneur-soft),transparent 35%);background-attachment:fixed}
+.cx-marque{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+.cx-marque img{border-radius:14px;box-shadow:var(--shadow2);flex:none}
+.cx-marque h1{margin:0}
+.cx .card{box-shadow:var(--shadow2);border-radius:var(--r-l);padding:22px}
+
+/* mobile : onglet actif en pastille */
+@media (max-width:760px){
+  #tabbar{box-shadow:0 -4px 18px rgba(0,0,0,.06)}
+  #tabbar a .ic{padding:3px 14px;box-sizing:content-box;border-radius:999px;transition:background .15s}
+  #tabbar a.active .ic{background:var(--prim-soft)}
+  .av-encart{flex-wrap:wrap}
+  .av-encart .btn{width:100%;justify-content:center}
+}
+@media (prefers-reduced-motion: reduce){.card,.chap,.btn{transition:none}.card.click:hover,.chap:hover,.av-encart:hover{transform:none}}
+.choices.num>.choice{padding-left:14px}.choices.num>.choice::before{content:none}

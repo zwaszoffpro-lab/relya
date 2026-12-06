@@ -17,7 +17,7 @@ REV.Aventure = (() => {
 
   /* ---------- récompenses ---------- */
   const COULEURS = [
-    ['bleu', 'Bleu Révisio', '#24489C'], ['emeraude', 'Émeraude', '#0F7A5C'], ['corail', 'Corail', '#C2453A'], ['violet', 'Violet', '#6B3FA0'],
+    ['bleu', 'Bleu Relya', '#24489C'], ['emeraude', 'Émeraude', '#0F7A5C'], ['corail', 'Corail', '#C2453A'], ['violet', 'Violet', '#6B3FA0'],
     ['ocre', 'Ocre', '#A86A0F'], ['petrole', 'Bleu pétrole', '#1D6475'], ['framboise', 'Framboise', '#A3285A'], ['ardoise', 'Ardoise', '#3F4A5A'],
   ];
   const TITRES = ['Apprenti(e)', 'Curieux(se)', 'Explorateur(trice)', 'Stratège', 'Cerveau en feu', 'Infatigable', 'Maître des fiches', 'Chasseur(se) de boss', 'Légende du bac', 'Sage', 'Esprit vif', 'Mémoire d\'éléphant'];
@@ -266,7 +266,7 @@ REV.Aventure = (() => {
     if (!S.d.profil) return '';
     const Q = quetesDuJour(); const e = etatJour(); const n = Q.filter(([id, , c]) => (e[id] || 0) >= c).length;
     let rev = 0; try { for (const m of REV.matieresDuProfil(S.d.profil)) rev += etapes(m).filter((x) => x.reviser).length; } catch { /* rien */ }
-    return `<a class="card av-encart" href="#aventure"><span><b>Aventure</b><br><span class="note">Apprends en jouant : leçons courtes, vies, combos, boss et coffres. Quêtes du jour ${n}/3${rev ? ` · ${rev} étape(s) à réviser` : ''}.</span></span><span class="btn small">${n === 3 ? 'Continuer' : 'Jouer'}</span></a>`;
+    return `<a class="card av-encart" href="#aventure"><span class="av-encart-ic" aria-hidden="true"><svg class="ic"><use href="#i-flag"/></svg></span><span class="av-encart-txt"><b>Aventure</b><span class="note">Leçons courtes, vies, combos, boss et coffres${rev ? ` · ${rev} étape(s) à réviser` : ''}.</span><span class="av-quetes" aria-label="Quêtes du jour : ${n} sur 3">${[0, 1, 2].map((i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}<span class="note">Quêtes du jour ${n}/3</span></span></span><span class="btn">${n === 3 ? 'Continuer' : 'Jouer'}</span></a>`;
   };
 
   return { ecran, appliquer, encart, quetesDuJour, etapes };

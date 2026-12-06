@@ -32,7 +32,7 @@
   function ecranConnexion(main) {
     const l = C.liste();
     main.innerHTML = `<div class="cx">
-      <h1>Révisio</h1><p class="sub">${CL() ? 'Connecte-toi pour retrouver ta progression sur tous tes appareils.' : 'Connecte-toi à ton compte. Il est enregistré sur cet appareil.'}</p>
+      <div class="cx-marque"><img src="icons/icon.svg" alt="" width="56" height="56"><div><h1>Relya</h1><span class="note">Réviser sans s'ennuyer, de la Seconde au Master</span></div></div><p class="sub">${CL() ? 'Connecte-toi pour retrouver ta progression sur tous tes appareils.' : 'Connecte-toi à ton compte. Il est enregistré sur cet appareil.'}</p>
       <div class="tabs" role="tablist"><button data-t="in" class="on" role="tab">Se connecter</button><button data-t="up" role="tab">Créer un compte</button><button data-t="tr" role="tab">Transférer un compte</button></div>
       <form class="card" id="cx-in" autocomplete="on">
         ${l.length ? `<p class="note" style="margin:0 0 6px">Comptes de cet appareil :</p><div class="chips" style="margin-bottom:10px">${l.map((c) => `<button type="button" class="chip" data-id="${esc(c.id)}"><span class="avatar mini" style="background:${/^#[0-9a-fA-F]{6}$/.test(c.couleur) ? c.couleur : '#24489C'}">${esc((c.pseudo || c.nom || '?')[0])}</span>${esc(c.pseudo || c.nom)}</button>`).join('')}</div>` : ''}
@@ -43,7 +43,7 @@
         <p class="note" id="cx-err" role="alert"></p></form>
       <form class="card" id="cx-up" hidden autocomplete="on">
         ${formInfos()}
-        <label class="chk"><input type="checkbox" id="f-cgu">J'ai lu la <a href="#" id="lien-conf">politique de confidentialité</a> et j'accepte que mes données de révision soient enregistrées${CL() ? ' sur le serveur de Révisio' : ' sur cet appareil'}.</label>
+        <label class="chk"><input type="checkbox" id="f-cgu">J'ai lu la <a href="#" id="lien-conf">politique de confidentialité</a> et j'accepte que mes données de révision soient enregistrées${CL() ? ' sur le serveur de Relya' : ' sur cet appareil'}.</label>
         <p class="note" style="margin:0">Moins de 15 ans : demande l'accord d'un parent avant de créer un compte.</p>
         <button class="btn" type="submit">Créer mon compte</button><p class="note" id="up-err" role="alert"></p></form>
       <div class="card" id="cx-tr" hidden>
@@ -79,7 +79,7 @@
                 const meta = (await fetchProfil(s)) || {};
                 const r = await C.connecter(email, mdp);
                 if (r.ok) { id = r.id; C.lier(id, { uid: s.uid }); }
-                else id = await C.creer({ pseudo: meta.pseudo || email.split('@')[0].replace(/[^A-Za-z0-9_.-]/g, '').slice(0, 20).padEnd(3, '0'), prenom: meta.prenom || 'Élève', nomFamille: meta.nom || 'Révisio', email, mdp, mdp2: mdp, cloud: { uid: s.uid } }, true).catch(() => null);
+                else id = await C.creer({ pseudo: meta.pseudo || email.split('@')[0].replace(/[^A-Za-z0-9_.-]/g, '').slice(0, 20).padEnd(3, '0'), prenom: meta.prenom || 'Élève', nomFamille: meta.nom || 'Relya', email, mdp, mdp2: mdp, cloud: { uid: s.uid } }, true).catch(() => null);
                 if (!id) throw new Error('Impossible de créer le compte sur cet appareil.');
               } else { const r = await C.connecter(email, mdp); if (!r.ok) await C.remplacerMdp(id, mdp); }
               err.textContent = 'Récupération de ta progression…';
@@ -127,15 +127,15 @@
     try { const r = await fetch(REV.CONFIG.supabaseUrl + '/rest/v1/profils?select=pseudo,prenom,nom&id=eq.' + encodeURIComponent(s.uid), { headers: { apikey: REV.CONFIG.supabaseKey, Authorization: 'Bearer ' + s.access }, credentials: 'omit' }); const l = await r.json(); return Array.isArray(l) ? l[0] : null; } catch { return null; }
   }
   const confidentialite = () => `<h3 style="margin-top:0">Confidentialité</h3>
-    <p>Révisio enregistre : ton nom d'utilisateur, ton prénom, ton nom, ton adresse e-mail et ta progression (réponses, notes, réglages). Ton mot de passe n'est jamais enregistré en clair : seule une empreinte impossible à inverser est gardée.</p>
-    <p>${CL() ? 'Ces données sont stockées sur l\'appareil et sur le serveur de Révisio (Supabase, hébergé dans l\'Union européenne si le projet est créé en région UE), uniquement pour faire fonctionner ton compte et synchroniser tes appareils.' : 'Ces données restent sur cet appareil : rien n\'est envoyé sur Internet (sauf si tu utilises toi-même le cours particulier IA avec ta propre clé).'} Elles ne sont ni vendues ni utilisées pour de la publicité.</p>
+    <p>Relya enregistre : ton nom d'utilisateur, ton prénom, ton nom, ton adresse e-mail et ta progression (réponses, notes, réglages). Ton mot de passe n'est jamais enregistré en clair : seule une empreinte impossible à inverser est gardée.</p>
+    <p>${CL() ? 'Ces données sont stockées sur l\'appareil et sur le serveur de Relya (Supabase, hébergé dans l\'Union européenne si le projet est créé en région UE), uniquement pour faire fonctionner ton compte et synchroniser tes appareils.' : 'Ces données restent sur cet appareil : rien n\'est envoyé sur Internet (sauf si tu utilises toi-même le cours particulier IA avec ta propre clé).'} Elles ne sont ni vendues ni utilisées pour de la publicité.</p>
     <p>Tu peux à tout moment exporter tes données (Réglages) ou supprimer ton compte et toutes ses données (Réglages → Mon compte).</p>`;
 
   /* comptes des versions précédentes : on demande les informations manquantes et un vrai mot de passe */
   function ecranCompleter(main) {
     const c = C.actif();
     main.innerHTML = `<div class="cx"><h1>Sécurise ton compte</h1>
-      <p class="sub">Révisio demande maintenant un nom d'utilisateur, ton prénom, ton nom, ton adresse e-mail et un mot de passe. Ta progression est conservée.</p>
+      <p class="sub">Relya demande maintenant un nom d'utilisateur, ton prénom, ton nom, ton adresse e-mail et un mot de passe. Ta progression est conservée.</p>
       <form class="card" id="cp-form">${formInfos({ pseudo: c.pseudo || (/^[A-Za-z0-9_.-]{3,20}$/.test(c.nom) ? c.nom : ''), prenom: c.prenom || '', nomFamille: c.nomFamille || '', email: c.email || '' })}
         <button class="btn" type="submit">Enregistrer</button><button class="btn ghost" type="button" id="cp-sortir">Changer de compte</button><p class="note" id="cp-err" role="alert"></p></form></div>`;
     oeil(main); brancherJauge($('#cp-form', main), '#f-mdp');
@@ -229,7 +229,7 @@
     const nbVus = (mm) => REV.chapitres(mm, p.niveau).filter((c) => S.d.suivi[c.id] === 'vu').length;
     main.innerHTML = `<div class="page-head"><h1>Où j'en suis en cours</h1><p class="sub" style="margin:0">Indique ce que ton professeur a déjà traité. Les révisions conseillées, le défi du jour et le planning en tiennent compte : pas de chapitre « à réviser » que tu n'as pas encore vu.</p></div>
       <div class="card" style="margin-bottom:18px"><div class="row"><h3 style="margin:0;flex:1">${icon('pin')} Se mettre à jour avec le Digipad de la classe</h3><button class="btn small" id="sv-dp">Importer le contenu du pad</button></div>
-        <p class="note" style="margin:6px 0 0">Révisio lit les capsules du pad (titres, textes, documents) et repère les chapitres qui ont été traités. Tu valides ensuite la liste.</p><div id="sv-dp-zone"></div></div>
+        <p class="note" style="margin:6px 0 0">Relya lit les capsules du pad (titres, textes, documents) et repère les chapitres qui ont été traités. Tu valides ensuite la liste.</p><div id="sv-dp-zone"></div></div>
       <div class="tabs">${mats.map((x) => `<button data-m="${x}" class="${x === m ? 'on' : ''}">${esc(nomMat(x))} <span class="note">${nbVus(x)}/${REV.chapitres(x, p.niveau).length}</span></button>`).join('')}</div>
       ${ch.map((c) => { const st = S.d.suivi[c.id] || ''; const x = S.maitrise(c.id); return `<div class="chap" style="cursor:default;flex-wrap:wrap" data-c="${c.id}"><div style="flex:1;min-width:200px"><b>${esc(c.t)}</b><span class="note">${x === null ? 'pas encore testé' : 'maîtrise ' + x + ' %'}</span></div>
         <div class="chips">${STATUTS.map(([k, l]) => `<button class="chip ${st === k ? 'on' : ''}" data-st="${k}">${l}</button>`).join('')}<button class="chip" data-test>Me tester (3 questions)</button></div><div class="sv-test" style="width:100%"></div></div>`; }).join('')}`;
@@ -310,7 +310,7 @@
       <div><b>1. Récupère le contenu du pad</b><ul class="note" style="margin:4px 0">
         <li><b>Export du pad</b> : sur digipad.app, menu du pad → exporter / télécharger le pad, puis choisis le fichier .zip ci-dessous.</li>
         <li><b>Ou copier-coller</b> : sur le pad, sélectionne tout (Ctrl+A), copie (Ctrl+C) et colle dans la zone de texte.</li>
-        <li>Les pads affichés dans Révisio ne peuvent pas être lus automatiquement : le navigateur l'interdit pour un site extérieur.</li></ul>
+        <li>Les pads affichés dans Relya ne peuvent pas être lus automatiquement : le navigateur l'interdit pour un site extérieur.</li></ul>
         <div class="row"><input type="file" id="dp-zip" accept=".zip,.json,.txt,.html"></div>
         <textarea id="dp-txt" placeholder="…ou colle ici le contenu du pad" style="min-height:90px;margin-top:8px"></textarea></div>
       <div class="row"><button class="btn" id="dp-go">2. Analyser</button>${REV.IA.dispo() ? '<button class="btn ghost" id="dp-ia">Analyser avec l\'IA (plus précis)</button>' : ''}<span class="note" id="dp-etat"></span></div>

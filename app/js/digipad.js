@@ -16,18 +16,18 @@ REV.Digipad = (() => {
 
   const texteFiche = (c, mat, niv) => {
     const M = REV.matieres[mat] || { nom: mat }; const N = (REV.niveaux.find((x) => x.id === niv) || { nom: niv }).nom;
-    return `${c.t}\n${M.nom} — ${N}\n\n${(c.k || []).map((k) => '• ' + k).join('\n')}${c.q && c.q.length ? `\n\nAuto-test :\n${c.q.map((q, i) => `${i + 1}. ${q[0]} → ${q[1][q[2]]}`).join('\n')}` : ''}\n\n(Fiche Révisio)`;
+    return `${c.t}\n${M.nom} — ${N}\n\n${(c.k || []).map((k) => '• ' + k).join('\n')}${c.q && c.q.length ? `\n\nAuto-test :\n${c.q.map((q, i) => `${i + 1}. ${q[0]} → ${q[1][q[2]]}`).join('\n')}` : ''}\n\n(Fiche Relya)`;
   };
   const texteBilan = (r) => {
     const ko = r.detail.filter((d) => !d.ok).map((d) => d.origine);
-    return `${r.titre}\nNote : ${String(r.note).replace('.', ',')}/20 (${r.bonnes}/${r.total} bonnes réponses) — ${new Date().toLocaleDateString('fr-FR')}\n${ko.length ? 'À retravailler : ' + [...new Set(ko)].join(', ') : 'Tout est maîtrisé'}\n(Révisio)`;
+    return `${r.titre}\nNote : ${String(r.note).replace('.', ',')}/20 (${r.bonnes}/${r.total} bonnes réponses) — ${new Date().toLocaleDateString('fr-FR')}\n${ko.length ? 'À retravailler : ' + [...new Set(ko)].join(', ') : 'Tout est maîtrisé'}\n(Relya)`;
   };
   const texteProgression = () => {
     const p = REV.Store.d.profil; const lignes = [];
     for (const m of REV.matieresDuProfil(p)) {
       for (const c of REV.chapitres(m, p.niveau)) { const x = REV.Store.maitrise(c.id); if (x !== null) lignes.push(`• ${REV.matieres[m].nom} — ${c.t} : ${x} %`); }
     }
-    return `Ma progression (${new Date().toLocaleDateString('fr-FR')})\n${lignes.join('\n') || 'Pas encore de résultats.'}\n(Révisio)`;
+    return `Ma progression (${new Date().toLocaleDateString('fr-FR')})\n${lignes.join('\n') || 'Pas encore de résultats.'}\n(Relya)`;
   };
   return { extraireUrl, ajouter, supprimer, texteFiche, texteBilan, texteProgression };
 })();

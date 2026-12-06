@@ -91,7 +91,7 @@
   /* ===== BIEN APPRENDRE ===== */
   const METHODES = [
     ['Se tester plutôt que relire', 'Relire donne l\'impression de savoir. Se poser des questions (flashcards, exercices, défi du jour) oblige le cerveau à retrouver l\'information : c\'est ce qui la fixe. Ferme ton cours et essaie de réciter.'],
-    ['Espacer les révisions', 'Revoir une notion le lendemain, puis quelques jours après, puis une semaine plus tard est bien plus efficace que tout réviser la veille. Les flashcards de Révisio programment ces rappels pour toi.'],
+    ['Espacer les révisions', 'Revoir une notion le lendemain, puis quelques jours après, puis une semaine plus tard est bien plus efficace que tout réviser la veille. Les flashcards de Relya programment ces rappels pour toi.'],
     ['Mélanger les sujets', 'Alterner plusieurs types d\'exercices dans une même séance (dérivées, suites, probabilités…) apprend à reconnaître quelle méthode utiliser, comme le jour de l\'examen.'],
     ['Expliquer avec ses mots', 'Si tu sais expliquer une notion simplement à quelqu\'un d\'autre, tu l\'as comprise. Sinon, tu sais exactement ce qui te manque. Essaie « Je t\'explique à mon tour » dans le cours particulier.'],
     ['Travailler ses erreurs', 'Une erreur comprise vaut mieux que dix exercices réussis. Le carnet d\'erreurs garde chaque question ratée jusqu\'à ce que tu la réussisses deux fois.'],

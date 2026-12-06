@@ -1,4 +1,4 @@
-/* Révisio — symboles mathématiques « écrits à la main ».
+/* Relya — symboles mathématiques « écrits à la main ».
    Certains caractères Unicode (flèche de vecteur combinée, indices ₙ ᵢ, exposants ˣ ᵏ, ℝ, ⇔, √…) s'affichent mal
    ou pas du tout selon la plateforme (Android, vieilles polices Windows). Ce module les remplace À L'AFFICHAGE par :
    - des glyphes SVG tracés au trait, comme au stylo ;

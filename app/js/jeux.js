@@ -61,7 +61,7 @@
     };
     if (ns.length < 4 && !chs.length) { z.innerHTML = '<p class="notice">Pas assez de contenu pour ce jeu dans cette matière.</p>'; return; }
     let score = 0, faux = 0, reste = 60, q = null;
-    const rendu = () => { q = question(); z.querySelector('.jx-q').innerHTML = `<div class="enonce">${esc(q.q)}</div><div class="choices">${q.choix.map((c, i) => `<button class="choice" data-i="${i}"><span class="note">${i + 1}</span> ${esc(c)}</button>`).join('')}</div>`; };
+    const rendu = () => { q = question(); z.querySelector('.jx-q').innerHTML = `<div class="enonce">${esc(q.q)}</div><div class="choices num">${q.choix.map((c, i) => `<button class="choice" data-i="${i}"><span class="note">${i + 1}</span> ${esc(c)}</button>`).join('')}</div>`; };
     z.innerHTML = `<div class="question"><div class="row"><span class="timer" id="jx-t">01:00</span><span class="spacer"></span><b>Score : <span id="jx-s">0</span></b></div><div class="jx-q" style="margin-top:10px"></div></div>`;
     const repondre = (i) => { if (reste <= 0) return; if (i === q.bonne) score++; else faux++; $('#jx-s').textContent = score; rendu(); };
     z.onclick = (e) => { const b = e.target.closest('[data-i]'); if (b) repondre(+b.dataset.i); };

@@ -1,5 +1,5 @@
-/* CONFIGURATION DE RÉVISIO — le seul fichier à modifier pour brancher les comptes en ligne, les liens et l'argent.
-   Après une modification : reconstruire et republier (voir GUIDE_REVISIO.txt, partie 8).
+/* CONFIGURATION DE RELYA — le seul fichier à modifier pour brancher les comptes en ligne, les liens et l'argent.
+   Après une modification : reconstruire et republier (voir GUIDE_RELYA.txt, partie 8).
    Un champ vide = la fonction est cachée (rien de cassé ne s'affiche). */
 REV.CONFIG = {
   /* ---------- COMPTES EN LIGNE (facultatif, Supabase gratuit — GUIDE partie 2) ----------
@@ -9,12 +9,12 @@ REV.CONFIG = {
 
   /* ---------- OÙ TROUVER L'APPLI (affiché sur le site vitrine et dans « Soutenir ») ---------- */
   liens: {
-    site: 'https://revisioapp.pages.dev/',
-    web: 'https://revisioapp.pages.dev/app/',
-    windows: 'https://github.com/zwaszoffpro-lab/revisio/releases/latest/download/Revisio-Windows.zip',
-    android: 'https://revisioapp.pages.dev/telecharger/Revisio-Android.apk',
+    site: 'https://relya-app.pages.dev/',
+    web: 'https://relya-app.pages.dev/app/',
+    windows: 'https://github.com/zwaszoffpro-lab/revisio/releases/latest/download/Relya-Windows.zip',
+    android: 'https://relya-app.pages.dev/telecharger/Relya-Android.apk',
     microsoftStore: '',  // à remplir quand l'appli est acceptée sur le Microsoft Store
-    playStore: '',       // ex. 'https://play.google.com/store/apps/details?id=fr.revisio.app'
+    playStore: '',       // ex. 'https://play.google.com/store/apps/details?id=fr.relya.app'
     appStore: '',        // à remplir si un jour l'appli est sur l'App Store (99 $/an + Mac)
     contact: '',         // ex. 'mailto:contact.revisio@exemple.fr' (adresse dédiée conseillée, pas ton adresse perso)
   },

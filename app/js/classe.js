@@ -73,7 +73,7 @@ FORMAT
         <select id="cl-mat">${mats.map((m) => `<option value="${m}" ${trouve && m === trouve.m ? 'selected' : ''}>${esc(nomMat(m))}</option>`).join('')}</select>
         <select id="cl-chap" style="flex:1;min-width:200px"></select><button class="btn sec" id="cl-new" title="Effacer la conversation et recommencer">Nouvelle leçon</button></div>
       ${sansCle ? `<div class="card big dark"><h2 style="margin-top:0">Une clé API est nécessaire</h2>
-        <p>Le cours particulier passe par Claude, l'assistant d'Anthropic. Enregistre ta clé dans <b>Clé IA</b> : elle reste sur cet appareil. Tout le reste de Révisio fonctionne sans.</p>
+        <p>Le cours particulier passe par Claude, l'assistant d'Anthropic. Enregistre ta clé dans <b>Clé IA</b> : elle reste sur cet appareil. Tout le reste de Relya fonctionne sans.</p>
         <a class="btn" href="#ia">Ajouter une clé</a></div>` : `
       <div class="classe">
         <div class="classe-top"><div class="avatar" id="cl-av"></div><div style="flex:1"><b id="cl-nom"></b><div class="note" id="cl-sous"></div></div>
@@ -169,7 +169,7 @@ FORMAT
     txt.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('#cl-send', main).click(); } });
     $$('[data-s]', main).forEach((b) => (b.onclick = () => { const st = STYLES.find((s) => s[0] === b.dataset.s); const t = txt.value.trim(); if (st[0] === 'feynman' && !t) { txt.focus(); txt.placeholder = 'Écris ici ton explication de la notion, avec tes mots, puis clique de nouveau sur « Je t\'explique à mon tour ».'; return U.toast('Écris d\'abord ton explication'); } txt.value = ''; envoyer(t || st[2], st[0]); }));
     $('#cl-voix', main).onclick = (e) => { voix = !voix; S.d.reglages.voixProf = voix; S.save(); e.target.textContent = voix ? 'Voix activée' : 'Voix coupée'; if (!voix && window.speechSynthesis) speechSynthesis.cancel(); };
-    $('#cl-pad', main).onclick = () => U.copy(`${ctx.titre} (${ctx.matiere})\n\n${conv.tableau || ''}\n\n${conv.vue.filter((v) => v.role === 'prof').slice(-1).map((v) => nettoyer(v.texte)).join('')}\n(Révisio — cours particulier)`);
+    $('#cl-pad', main).onclick = () => U.copy(`${ctx.titre} (${ctx.matiere})\n\n${conv.tableau || ''}\n\n${conv.vue.filter((v) => v.role === 'prof').slice(-1).map((v) => nettoyer(v.texte)).join('')}\n(Relya — cours particulier)`);
     /* feuille manuscrite à montrer à la prof */
     $('#cl-f', main).onclick = () => {
       const z = $('#cl-feuille', main); const ouvert = z.style.display !== 'none';

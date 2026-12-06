@@ -1,4 +1,4 @@
-/* Révisio — outils de révision valables pour toutes les matières, sans IA ni connexion :
+/* Relya — outils de révision valables pour toutes les matières, sans IA ni connexion :
    - « Je récite » : écrire de mémoire tout ce qu'on sait d'un chapitre, puis voir ce qu'on a retrouvé ou oublié ;
    - carte mentale du chapitre (dessinée en SVG, imprimable) ;
    - lecture du cours à voix haute ;
@@ -21,7 +21,7 @@ REV.Outils2 = (() => {
     const elements = [...(c.k || []).map((k) => ({ type: 'Point clé', t: k, d: '' })), ...(c.n || []).map(([t, d]) => ({ type: 'Notion', t, d }))];
     if (!elements.length) { zone.innerHTML = '<div class="notice">Ce chapitre n\'a pas encore de points clés à réciter.</div>'; return; }
     zone.innerHTML = `<div class="card big" style="margin-top:16px"><h3 style="margin-top:0">Je récite : ${esc(c.t)}</h3>
-      <p class="note">Sans regarder le cours, écris tout ce dont tu te souviens : définitions, formules, auteurs, dates, exemples. Le fait de chercher dans sa mémoire fixe bien mieux que relire. Ensuite, Révisio te montre ce que tu as retrouvé et ce qui t'a échappé.</p>
+      <p class="note">Sans regarder le cours, écris tout ce dont tu te souviens : définitions, formules, auteurs, dates, exemples. Le fait de chercher dans sa mémoire fixe bien mieux que relire. Ensuite, Relya te montre ce que tu as retrouvé et ce qui t'a échappé.</p>
       ${hist.length ? `<p class="note">Tes essais précédents : ${hist.slice(-5).map((h) => `${h.s} %`).join(' → ')}</p>` : ''}
       <textarea id="rc-txt" style="min-height:200px" placeholder="Tout ce que je sais sur ce chapitre…"></textarea>
       <div class="row" style="margin-top:8px"><button class="btn" id="rc-ok">J'ai fini, comparer</button><button class="btn sec" id="rc-chrono">Chrono 5 min</button><span class="timer" id="rc-t" hidden></span></div><div id="rc-res"></div></div>`;
@@ -134,7 +134,7 @@ REV.Outils2 = (() => {
     tout.sort((a, b) => a.t.localeCompare(b.t, 'fr', { sensitivity: 'base' }));
     const p = REV.Store.d.profil || {}; const miennes = new Set([...(REV.matieresDuProfil ? REV.matieresDuProfil(p) : []), ...(p.specialites || []), ...(p.domaines || [])]);
     const mats = [...new Set(tout.map((x) => x.m))].sort((a, b) => nomMat(a).localeCompare(nomMat(b), 'fr'));
-    main.innerHTML = `<div class="page-head"><h1>Glossaire</h1><p class="sub" style="margin:0">Toutes les définitions de Révisio (${tout.length}), toutes matières et tous niveaux. Tape un mot pour le retrouver.</p></div>
+    main.innerHTML = `<div class="page-head"><h1>Glossaire</h1><p class="sub" style="margin:0">Toutes les définitions de Relya (${tout.length}), toutes matières et tous niveaux. Tape un mot pour le retrouver.</p></div>
       <div class="row" style="margin-bottom:12px"><input id="gl-q" type="search" placeholder="Chercher un mot ou une définition" value="${esc(q0)}" style="flex:2;min-width:200px">
       <select id="gl-m" style="flex:1;min-width:160px"><option value="">Toutes les matières</option>${mats.map((m) => `<option value="${m}">${esc(nomMat(m))}${miennes.has(m) ? ' ★' : ''}</option>`).join('')}</select></div>
       <div id="gl-lettres" class="chips"></div><div id="gl-res"></div>`;

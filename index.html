@@ -5,10 +5,10 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Révisio — réviser de la Seconde au Master, gratuitement</title>
-<meta name="description" content="Révisio : appli gratuite de révision pour le lycée, le bac, le BTS, le BUT, la licence et le master. Cours, exercices infinis corrigés pas à pas, annales, mode Aventure. Sur le web, Windows et Android.">
-<meta name="theme-color" content="#F7F5EF">
-<meta property="og:title" content="Révisio — réviser sans s'ennuyer">
+<title>Relya — réviser de la Seconde au Master, gratuitement</title>
+<meta name="description" content="Relya : appli gratuite de révision pour le lycée, le bac, le BTS, le BUT, la licence et le master. Cours, exercices infinis corrigés pas à pas, annales, mode Aventure. Sur le web, Windows et Android.">
+<meta name="theme-color" content="#24489C">
+<meta property="og:title" content="Relya — réviser sans s'ennuyer">
 <meta property="og:description" content="Cours, exercices infinis, annales du bac et des concours, mode Aventure. Gratuit, de la Seconde au Master.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="icons/icon-512.png">
@@ -18,19 +18,35 @@
 <link rel="stylesheet" href="vitrine.css">
 </head>
 <body>
+<svg class="sprite" width="0" height="0" aria-hidden="true">
+  <symbol id="s-flag" viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></symbol>
+  <symbol id="s-infini" viewBox="0 0 24 24"><path d="M8 8c-4 0-4 8 0 8s4-8 8-8 4 8 0 8-4-8-8-8z"/></symbol>
+  <symbol id="s-cap" viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5M22 9v6"/></symbol>
+  <symbol id="s-doc" viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5zM15 3v4h4M8 12h8M8 16h6"/></symbol>
+  <symbol id="s-cartes" viewBox="0 0 24 24"><path d="M8 3h12v14H8zM4 7v14h12"/></symbol>
+  <symbol id="s-bulle" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol>
+  <symbol id="s-web" viewBox="0 0 24 24"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></symbol>
+  <symbol id="s-pc" viewBox="0 0 24 24"><path d="M3 4h18v12H3zM8 20h8M12 16v4"/></symbol>
+  <symbol id="s-tel" viewBox="0 0 24 24"><path d="M7 2h10v20H7zM11 18h2"/></symbol>
+  <symbol id="s-pomme" viewBox="0 0 24 24"><path d="M12 7c-1-3 1-5 3-5 0 2-1 4-3 5zM12 8c-2-1-4-1-5.5.5C4 11 5 17 8 20c1.2 1.2 2.4 1 4 .3 1.6.7 2.8.9 4-.3 1.6-1.6 2.6-4 3-6-2-1-3-3-2-5.4C15.7 7.4 14 7.3 12 8z"/></symbol>
+  <symbol id="s-coeur" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-8.6-8.7C2.2 8 4.3 5 7.4 5c1.9 0 3.3 1.1 4.6 2.7C13.3 6.1 14.7 5 16.6 5c3.1 0 5.2 3 4 6.3C19 15.6 12 20 12 20z"/></symbol>
+</svg>
+
 <header class="haut">
-  <a class="marque" href="./"><img src="icons/icon.svg" alt="" width="32" height="32">Révisio</a>
-  <nav><a href="#fonctions">Fonctions</a><a href="#telecharger">Télécharger</a><a href="#soutenir" data-si="dons">Soutenir</a><a class="btn petit" href="app/">Ouvrir l'appli</a></nav>
+  <div class="haut-in">
+    <a class="marque" href="./"><img src="icons/icon.svg" alt="" width="34" height="34">Relya</a>
+    <nav><a href="#fonctions">Fonctions</a><a href="#telecharger">Télécharger</a><a href="#soutenir" data-si="dons">Soutenir</a><a class="btn petit" href="app/">Ouvrir l'appli</a></nav>
+  </div>
 </header>
 
 <main>
   <section class="hero">
     <div>
       <span class="surtitre">Gratuit · de la Seconde au Master</span>
-      <h1>Réviser sans s'ennuyer.</h1>
+      <h1>Réviser <span class="surligne">sans s'ennuyer</span>.</h1>
       <p class="chapo">Cours, exercices infinis corrigés pas à pas, annales du bac et des concours, et un mode Aventure avec vies, combos et boss pour avancer chapitre après chapitre.</p>
-      <div class="actions"><a class="btn" href="app/">Commencer dans le navigateur</a><a class="btn sec" href="#telecharger">Télécharger l'appli</a></div>
-      <p class="petit-txt">Aucune installation nécessaire. Ton compte est protégé par mot de passe.</p>
+      <div class="actions"><a class="btn grand" href="app/">Commencer gratuitement</a><a class="btn sec grand" href="#telecharger">Télécharger l'appli</a></div>
+      <p class="petit-txt">Aucune installation nécessaire · compte protégé par mot de passe · aucune publicité qui piste</p>
     </div>
     <div class="maquette" aria-hidden="true">
       <div class="tel">
@@ -43,15 +59,31 @@
     </div>
   </section>
 
+  <ul class="chiffres" aria-label="Relya en chiffres">
+    <li><b>47</b><span>matières</span></li>
+    <li><b>299</b><span>chapitres</span></li>
+    <li><b>154</b><span>sujets du bac</span></li>
+    <li><b>∞</b><span>exercices corrigés</span></li>
+  </ul>
+
+  <section class="bloc etapes">
+    <h2>Comment ça marche</h2>
+    <ol>
+      <li><span class="num">1</span><h3>Choisis ton niveau</h3><p>Seconde, Terminale, BTS, BUT, licence… et tes spécialités. Relya garde seulement ce qui te concerne.</p></li>
+      <li><span class="num">2</span><h3>Fais une leçon de 5 minutes</h3><p>Quelques cartes à retenir, puis des questions avec 3 vies. Les erreurs reviennent jusqu'à ce que ce soit acquis.</p></li>
+      <li><span class="num">3</span><h3>Reviens au bon moment</h3><p>Relya te dit quoi revoir et quand, pour retenir pour de bon le jour du contrôle.</p></li>
+    </ol>
+  </section>
+
   <section id="fonctions" class="bloc">
     <h2>Tout pour réviser, au même endroit</h2>
     <div class="grille">
-      <article><h3>Mode Aventure</h3><p>Une carte par matière, des leçons de 5 minutes, 3 vies, des combos, un boss tous les 4 chapitres, des coffres et des quêtes du jour.</p></article>
-      <article><h3>Exercices infinis</h3><p>Des énoncés rédigés comme en contrôle, renouvelés à chaque fois, avec la correction pas à pas et le diagnostic de ton erreur.</p></article>
-      <article><h3>Bac, BTS, BUT, concours</h3><p>Programmes du lycée général, techno et pro, plus de 80 BTS, 24 BUT, licences, masters et études de santé.</p></article>
-      <article><h3>Annales et sujets officiels</h3><p>Sujets du bac classés par thème, contrôles et bacs blancs chronométrés.</p></article>
-      <article><h3>Mémoriser pour de bon</h3><p>Flashcards à répétition espacée, carnet d'erreurs, récitation de mémoire, cartes mentales, étapes « à réviser » au bon moment.</p></article>
-      <article><h3>Cours particulier IA</h3><p>Explications de plusieurs façons, méthode Feynman, correction de feuilles manuscrites (avec ta propre clé IA).</p></article>
+      <article><span class="pastille"><svg><use href="#s-flag"/></svg></span><h3>Mode Aventure</h3><p>Une carte par matière, des leçons courtes, des combos, un boss tous les 4 chapitres, des coffres et des quêtes du jour.</p></article>
+      <article><span class="pastille"><svg><use href="#s-infini"/></svg></span><h3>Exercices infinis</h3><p>Des énoncés rédigés comme en contrôle, renouvelés à chaque fois, avec la correction pas à pas et le diagnostic de ton erreur.</p></article>
+      <article><span class="pastille"><svg><use href="#s-cap"/></svg></span><h3>Bac, BTS, BUT, concours</h3><p>Lycée général, techno et pro, plus de 80 BTS, 24 BUT, licences, masters et études de santé.</p></article>
+      <article><span class="pastille"><svg><use href="#s-doc"/></svg></span><h3>Annales et sujets officiels</h3><p>Sujets du bac classés par thème, contrôles et bacs blancs chronométrés.</p></article>
+      <article><span class="pastille"><svg><use href="#s-cartes"/></svg></span><h3>Mémoriser pour de bon</h3><p>Flashcards à répétition espacée, carnet d'erreurs, récitation de mémoire, cartes mentales.</p></article>
+      <article><span class="pastille"><svg><use href="#s-bulle"/></svg></span><h3>Cours particulier IA</h3><p>Une notion ne passe pas ? Demande une autre explication : plus simple, avec un exemple, étape par étape.</p></article>
     </div>
   </section>
 
@@ -59,37 +91,45 @@
     <h2>Disponible partout</h2>
     <p class="chapo">Ta progression te suit d'un appareil à l'autre grâce à ton compte.</p>
     <div class="plateformes">
-      <div class="plat"><h3>Navigateur</h3><p>Ordinateur, tablette, téléphone. S'installe comme une appli depuis le menu du navigateur.</p><a class="btn" data-lien="web" href="app/">Ouvrir la version web</a></div>
-      <div class="plat"><h3>Windows</h3><p>Application pour PC (Windows 10 et 11).</p>
+      <div class="plat"><span class="pastille"><svg><use href="#s-web"/></svg></span><h3>Navigateur</h3><p>Ordinateur, tablette, téléphone. S'installe comme une appli depuis le menu du navigateur.</p><a class="btn" data-lien="web" href="app/">Ouvrir la version web</a></div>
+      <div class="plat"><span class="pastille"><svg><use href="#s-pc"/></svg></span><h3>Windows</h3><p>Application pour PC (Windows 10 et 11).</p>
         <a class="btn" data-lien="windows" href="#">Télécharger pour Windows</a>
         <a class="btn sec" data-lien="microsoftStore" data-bientot="Microsoft Store : bientôt" href="#">Microsoft Store</a>
-        <details class="aide"><summary>Comment installer ?</summary><ol><li>Télécharge le fichier .zip, puis fais un clic droit dessus → « Extraire tout ».</li><li>Ouvre le dossier et lance <b>Revisio.exe</b>.</li><li>Si Windows affiche « Windows a protégé votre ordinateur », clique sur « Informations complémentaires » puis « Exécuter quand même » (l'appli n'est pas encore signée ; la version Microsoft Store n'aura pas ce message).</li></ol></details></div>
-      <div class="plat"><h3>Android</h3><p>Téléphones et tablettes Android 7 ou plus.</p>
+        <details class="aide"><summary>Comment installer ?</summary><ol><li>Télécharge le fichier .zip, puis fais un clic droit dessus → « Extraire tout ».</li><li>Ouvre le dossier et lance <b>Relya.exe</b>.</li><li>Si Windows affiche « Windows a protégé votre ordinateur », clique sur « Informations complémentaires » puis « Exécuter quand même » (l'appli n'est pas encore signée ; la version Microsoft Store n'aura pas ce message).</li></ol></details></div>
+      <div class="plat"><span class="pastille"><svg><use href="#s-tel"/></svg></span><h3>Android</h3><p>Téléphones et tablettes Android 7 ou plus.</p>
         <a class="btn" data-lien="playStore" data-bientot="Google Play : bientôt" href="#">Google Play</a>
         <a class="btn sec" data-lien="android" href="#">Télécharger l'APK</a>
         <details class="aide"><summary>Installer l'APK</summary><ol><li>Télécharge le fichier sur ton téléphone et ouvre-le.</li><li>Autorise « installer des applis inconnues » pour ton navigateur quand Android le demande.</li></ol></details></div>
-      <div class="plat"><h3>iPhone et iPad</h3><p>En attendant l'App Store, installe la version web : elle marche aussi hors connexion.</p>
+      <div class="plat"><span class="pastille"><svg><use href="#s-pomme"/></svg></span><h3>iPhone et iPad</h3><p>En attendant l'App Store, installe la version web : elle marche aussi hors connexion.</p>
         <a class="btn" data-lien="appStore" data-bientot="App Store : plus tard" href="#">App Store</a>
-        <details class="aide" open><summary>Installer sur iPhone</summary><ol><li>Ouvre <b data-texte="web">revisioapp.pages.dev/app</b> dans Safari.</li><li>Touche le bouton Partager, puis « Sur l'écran d'accueil ».</li></ol></details></div>
+        <details class="aide" open><summary>Installer sur iPhone</summary><ol><li>Ouvre <b data-texte="web">relya-app.pages.dev/app</b> dans Safari.</li><li>Touche le bouton Partager, puis « Sur l'écran d'accueil ».</li></ol></details></div>
     </div>
   </section>
 
   <section id="soutenir" class="bloc soutien" data-si="dons">
-    <h2>Soutenir Révisio</h2>
-    <p class="chapo">Révisio est gratuit et ne revend aucune donnée. Si l'appli t'aide, un petit don finance de nouveaux cours et exercices.</p>
+    <span class="pastille"><svg><use href="#s-coeur"/></svg></span>
+    <h2>Soutenir Relya</h2>
+    <p class="chapo">Relya est gratuit et ne revend aucune donnée. Si l'appli t'aide, un petit don finance de nouveaux cours et exercices.</p>
     <div class="dons" id="dons"></div>
   </section>
 
   <section class="bloc partenaires" data-si="partenaires">
     <h2>Partenaires</h2>
     <div class="grille" id="partenaires"></div>
-    <p class="petit-txt">Les partenaires financent Révisio. Aucun d'eux ne reçoit tes données.</p>
+    <p class="petit-txt">Les partenaires financent Relya. Aucun d'eux ne reçoit tes données.</p>
+  </section>
+
+  <section class="appel">
+    <h2>Prêt à réviser ?</h2>
+    <p>C'est gratuit, et ta première leçon prend cinq minutes.</p>
+    <a class="btn grand clair" href="app/">Commencer maintenant</a>
   </section>
 </main>
 
 <footer class="bas">
-  <p><b>Révisio</b> — révisions de la Seconde au Master.</p>
-  <p><a href="confidentialite.html">Confidentialité</a> · <a href="app/">Version web</a> · <a data-lien="contact" href="#">Contact</a></p>
+  <a class="marque" href="./"><img src="icons/icon.svg" alt="" width="28" height="28">Relya</a>
+  <p>Révisions de la Seconde au Master.</p>
+  <p><a href="confidentialite.html">Confidentialité</a> · <a href="app/">Version web</a> · <a href="#telecharger">Télécharger</a> · <a data-lien="contact" href="#">Contact</a></p>
 </footer>
 <script src="vitrine-init.js"></script>
 <script src="app/js/config.js"></script>

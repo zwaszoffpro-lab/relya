@@ -32,7 +32,7 @@
       const filtre = (f) => !recherche || norm(f.nom + ' ' + (f.groupe || '')).includes(norm(recherche));
       const groupes = FL ? [...new Set(FL.liste.map((f) => f.groupe || ''))] : [];
       main.innerHTML = `
-        <h1>${edition ? 'Mon profil' : 'Révisio'}</h1>
+        <h1>${edition ? 'Mon profil' : 'Relya'}</h1>
         <p class="sub">${edition ? 'Modifie ton niveau, ta filière et tes matières.' : 'Indique ton niveau, ta filière et tes matières. Tu pourras tout changer plus tard dans les réglages.'}</p>
         <h2>Ton niveau</h2>
         ${cycles.map((cy) => `<h3 class="cycle-t">${esc(cy)}</h3><div class="chk-grid">${REV.niveaux.filter((n) => n.cycle === cy).map((n) => `<label class="chk"><input type="radio" name="niv" value="${n.id}" ${niv === n.id ? 'checked' : ''}>${esc(n.nom)}</label>`).join('')}</div>`).join('')}
@@ -107,7 +107,7 @@
         <button class="search-btn" id="d-search"><svg class="ic"><use href="#i-search"/></svg> Rechercher une notion <kbd>Ctrl K</kbd></button></div>
       ${REV.Aventure ? REV.Aventure.encart() : ''}
       ${REV.Soutien ? REV.Soutien.encart() : ''}
-      <div class="grid">
+      <div class="grid stats">
         <div class="card stat"><span class="overline">Maîtrise moyenne</span><div class="val">${moy === null ? '—' : moy + ' %'}</div><span class="det">${faits.length}/${chaps.length} chapitres travaillés</span></div>
         <div class="card stat"><span class="overline">Objectif du jour</span><div class="val">${fait} / ${obj}</div><div class="bar" style="margin:6px 0 4px"><i style="width:${Math.min(100, (100 * fait) / obj)}%"></i></div><span class="det">questions · série de ${S.serie()} jour${S.serie() > 1 ? 's' : ''}</span></div>
         <div class="card stat click" id="d-fc"><span class="overline">Flashcards à revoir</span><div class="val">${fc.dues.length + fc.nouv.length}</div><span class="det">≈ ${Math.max(1, Math.round((fc.dues.length + fc.nouv.length) / 2))} minutes</span></div>
@@ -403,20 +403,20 @@
       <div class="card"><h3>Ajouter un pad</h3>
         <ol class="note"><li>Sur digipad.app, ouvre ton pad → menu de partage.</li><li>Copie le <b>lien du pad</b> ou le <b>code d'intégration (iframe)</b>.</li><li>Colle-le ici. Le pad doit être accessible (public ou protégé par code) pour s'afficher.</li></ol>
         <div class="row"><input id="pad-nom" placeholder="Nom (ex : Pad de maths de Mme X)" style="flex:1"><input id="pad-url" placeholder="Lien ou code <iframe>" style="flex:2"><button class="btn" id="pad-add">Connecter</button></div></div>
-      <div class="card" style="margin-top:14px"><h3 style="margin-top:0">Se mettre à jour avec le cours</h3><p class="note">Révisio peut lire l'export d'un pad (ou son contenu copié) et repérer les chapitres déjà traités en classe.</p><a class="btn ghost" href="#suivi">Importer le contenu d'un pad</a></div>
+      <div class="card" style="margin-top:14px"><h3 style="margin-top:0">Se mettre à jour avec le cours</h3><p class="note">Relya peut lire l'export d'un pad (ou son contenu copié) et repérer les chapitres déjà traités en classe.</p><a class="btn ghost" href="#suivi">Importer le contenu d'un pad</a></div>
       <h2>Mes pads (${pads.length})</h2>
       ${pads.map((p, i) => `<div class="chap"><b style="flex:1">${esc(p.nom)}</b><span class="note" style="max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p.url)}</span>
         <button class="btn small" data-open="${i}">Afficher</button><button class="btn ghost small" data-side="${i}">À côté</button><a class="btn ghost small" href="${esc(p.url)}" target="_blank" rel="noopener">↗</a><button class="btn ghost small" data-del="${i}">✕</button></div>`).join('') || '<p class="note">Aucun pad connecté.</p>'}
       <div id="pad-view"></div>
       <h2>Envoyer vers un pad</h2>
-      <p class="note">Digipad ne permet pas l'écriture automatique depuis une autre appli : Révisio prépare le texte, tu le colles dans une nouvelle capsule du pad (Ctrl+V).</p>
+      <p class="note">Digipad ne permet pas l'écriture automatique depuis une autre appli : Relya prépare le texte, tu le colles dans une nouvelle capsule du pad (Ctrl+V).</p>
       <div class="row"><button class="btn ghost" id="exp-prog">Copier ma progression</button><button class="btn ghost" id="exp-last">Copier mon dernier résultat</button><button class="btn ghost" id="exp-dl">⬇Exporter mes fiches (.txt)</button></div>`;
     $('#pad-add').onclick = () => { try { REV.Digipad.ajouter($('#pad-nom').value.trim(), $('#pad-url').value); U.toast('Pad connecté'); ecranDigipad(); majSidepad(); } catch (e) { U.toast(e.message); } };
     $$('[data-open]').forEach((b) => (b.onclick = () => { $('#pad-view').innerHTML = `<iframe class="pad-frame" src="${/^https:/i.test(pads[+b.dataset.open].url) ? esc(pads[+b.dataset.open].url) : 'about:blank'}" allow="fullscreen; clipboard-write" sandbox="allow-scripts allow-same-origin allow-popups allow-forms allow-downloads" referrerpolicy="no-referrer"></iframe>`; }));
     $$('[data-side]').forEach((b) => (b.onclick = () => ouvrirSidepad(+b.dataset.side)));
-    $$('[data-del]').forEach((b) => (b.onclick = async () => { if (await U.confirmer('Déconnecter ce pad de Révisio ? Le pad lui-même n\'est pas supprimé.', { ok: 'Déconnecter' })) { REV.Digipad.supprimer(+b.dataset.del); ecranDigipad(); majSidepad(); } }));
+    $$('[data-del]').forEach((b) => (b.onclick = async () => { if (await U.confirmer('Déconnecter ce pad de Relya ? Le pad lui-même n\'est pas supprimé.', { ok: 'Déconnecter' })) { REV.Digipad.supprimer(+b.dataset.del); ecranDigipad(); majSidepad(); } }));
     $('#exp-prog').onclick = () => U.copy(REV.Digipad.texteProgression());
-    $('#exp-last').onclick = () => { const h = S.d.historique[0]; if (!h) return U.toast('Aucun résultat'); U.copy(`${h.titre}\nNote : ${fr(h.note, 1)}/20 — ${new Date(h.date).toLocaleDateString('fr-FR')}\n(Révisio)`); };
+    $('#exp-last').onclick = () => { const h = S.d.historique[0]; if (!h) return U.toast('Aucun résultat'); U.copy(`${h.titre}\nNote : ${fr(h.note, 1)}/20 — ${new Date(h.date).toLocaleDateString('fr-FR')}\n(Relya)`); };
     $('#exp-dl').onclick = () => {
       const p = S.d.profil; const txt = REV.matieresDuProfil(p).flatMap((m) => REV.chapitres(m, p.niveau).map((c) => REV.Digipad.texteFiche(c, m, p.niveau))).join('\n\n———\n\n');
       U.download('fiches-revisio.txt', txt);
@@ -462,7 +462,7 @@
   function ecranIA() {
     const r = S.d.reglages; const p = S.d.profil;
     main.innerHTML = `<h1>Mode IA (facultatif)</h1>
-      <p class="sub">Avec une clé API Claude, Révisio peut générer des QCM inédits sur <b>n'importe quel chapitre de n'importe quelle matière</b>, rédiger des fiches détaillées, corriger tes rédactions (dissertation, commentaire, exercice rédigé…) et classer automatiquement les exercices des annales.</p>
+      <p class="sub">Avec une clé API Claude, Relya peut générer des QCM inédits sur <b>n'importe quel chapitre de n'importe quelle matière</b>, rédiger des fiches détaillées, corriger tes rédactions (dissertation, commentaire, exercice rédigé…) et classer automatiquement les exercices des annales.</p>
       <div class="card"><h3>Clé API</h3>
         <p class="note">La clé est enregistrée uniquement dans ce navigateur et envoyée seulement à api.anthropic.com. L'usage est facturé sur ton compte Anthropic. Si tu ne veux pas de clé, tout le reste de l'appli fonctionne sans.</p>
         <div class="row"><input type="password" id="k" value="${esc(r.iaKey)}" placeholder="sk-ant-…" style="flex:1"><select id="mdl">${['claude-opus-5-5', 'claude-sonnet-5-5', 'claude-haiku-5-5'].map((x) => `<option ${x === r.iaModel ? 'selected' : ''}>${x}</option>`).join('')}</select><button class="btn" id="save">Enregistrer</button><button class="btn ghost" id="del">Effacer</button></div>
@@ -525,6 +525,21 @@
     const r = location.hash.slice(1).split('/')[0];
     if (REV.restreint && ['classe', 'ia', 'digipad', 'cahier'].includes(r)) main.insertAdjacentHTML('afterbegin', '<div class="notice">Dans la version en ligne, le cours particulier (IA), l\'affichage des pads Digipad et les téléchargements ne sont pas disponibles. Ils fonctionnent dans l\'application Windows et Android.</div>');
   }
+  /* sections repliables du menu (« S'évaluer », « Outils ») : choix gardé sur l'appareil ; une section
+     qui contient la page ouverte reste toujours dépliée */
+  const NAV_FERME = 'revisio.navferme';
+  const navFermes = () => { try { const v = JSON.parse(localStorage.getItem(NAV_FERME)); return Array.isArray(v) ? v : ['outils']; } catch { return ['outils']; } };
+  function majGroupesNav() {
+    const f = navFermes();
+    $$('.groupe-nav').forEach((g) => { const ferme = f.includes(g.dataset.groupe) && !$('a.active', g); g.classList.toggle('ferme', ferme); $('.titre-nav', g).setAttribute('aria-expanded', String(!ferme)); });
+  }
+  $$('.groupe-nav .titre-nav').forEach((b) => (b.onclick = () => {
+    const id = b.parentNode.dataset.groupe; const f = navFermes();
+    const ouvrir = b.parentNode.classList.contains('ferme');
+    const n = ouvrir ? f.filter((x) => x !== id) : [...new Set([...f, id])];
+    try { localStorage.setItem(NAV_FERME, JSON.stringify(n)); } catch { /* rien */ }
+    if (!ouvrir && $('a.active', b.parentNode)) { b.parentNode.classList.add('ferme'); b.setAttribute('aria-expanded', 'false'); } else majGroupesNav();
+  }));
   function routerEcran() {
     const brut = location.hash.slice(1); const parts = brut.split('/').map((x) => { try { return decodeURIComponent(x); } catch { return x; } });
     const h = parts.join('/'); const [r, a, b] = parts;
@@ -534,6 +549,7 @@
     if (REV.Comptes.aCompleter()) { document.body.classList.add('connexion'); return REV.Parcours.ecranCompleter(main); }
     if (!S.d.profil) { $$('#nav a').forEach((x) => x.classList.remove('active')); return ecranProfil(false); }
     $$('#nav a, #tabbar a[data-route]').forEach((x) => x.classList.toggle('active', x.dataset.route === (r || 'dashboard') || (r === 'mat' && x.dataset.route === 'matieres') || (r === 'chap' && x.dataset.route === 'matieres') || (r === 'examen' && x.dataset.route === 'examens')));
+    majGroupesNav();
     window.scrollTo(0, 0);
     switch (r) {
       case 'matieres': return ecranMatieres();

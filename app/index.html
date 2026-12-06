@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F7F5EF">
 <meta name="description" content="Révisions de la Seconde au Master : cours, exercices, contrôles, annales du bac et des concours.">
-<title>Révisio</title>
+<title>Relya</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -62,11 +62,12 @@
   <symbol id="i-map" viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/></symbol>
   <symbol id="i-user" viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0"/></symbol>
   <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-8.6-8.7C2.2 8 4.3 5 7.4 5c1.9 0 3.3 1.1 4.6 2.7C13.3 6.1 14.7 5 16.6 5c3.1 0 5.2 3 4 6.3C19 15.6 12 20 12 20z"/></symbol>
-  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="i-flag"viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></symbol>
 </svg>
 <div id="app">
   <aside id="sidebar">
-    <div class="brand">Révisio <small>de la 2nde au master</small></div>
+    <a class="brand" href="#dashboard"><img class="mark" src="icons/icon.svg" alt="" width="34" height="34"><span>Relya<small>de la 2nde au master</small></span></a>
     <nav id="nav">
       <a data-route="dashboard"><svg class="ic"><use href="#i-home"/></svg>Accueil</a>
       <a data-route="matieres"><svg class="ic"><use href="#i-book"/></svg>Matières</a>
@@ -78,22 +79,31 @@
       <a data-route="suivi"><svg class="ic"><use href="#i-map"/></svg>Où j'en suis</a>
       <a data-route="jeux"><svg class="ic"><use href="#i-game"/></svg>Mini-jeux</a>
       <a data-route="objectifs"><svg class="ic"><use href="#i-trophy"/></svg>Objectifs</a>
-      <div class="titre-nav">S'évaluer</div>
-      <a data-route="controle"><svg class="ic"><use href="#i-check"/></svg>Contrôles</a>
-      <a data-route="entrainement"><svg class="ic"><use href="#i-target"/></svg>Exercices</a>
-      <a data-route="examens"><svg class="ic"><use href="#i-award"/></svg>Bac et concours</a>
-      <a data-route="annales"><svg class="ic"><use href="#i-chart"/></svg>Annales</a>
-      <div class="titre-nav">Outils</div>
-      <a data-route="planning"><svg class="ic"><use href="#i-cal"/></svg>Planning</a>
-      <a data-route="notes"><svg class="ic"><use href="#i-note"/></svg>Mes notes</a>
-      <a data-route="formulaires"><svg class="ic"><use href="#i-sigma"/></svg>Formulaires</a>
-      <a data-route="glossaire"><svg class="ic"><use href="#i-book"/></svg>Glossaire</a>
-      <a data-route="methode"><svg class="ic"><use href="#i-bulb"/></svg>Bien apprendre</a>
-      <a data-route="cahier"><svg class="ic"><use href="#i-pen"/></svg>Cahier</a>
-      <a data-route="digipad"><svg class="ic"><use href="#i-pin"/></svg>Digipad</a>
-      <a data-route="ia"><svg class="ic"><use href="#i-key"/></svg>Clé IA</a>
+      <div class="groupe-nav" data-groupe="evaluer">
+        <button type="button" class="titre-nav" aria-expanded="true">S'évaluer<svg class="ic chev"><use href="#i-down"/></svg></button>
+        <div class="liens-nav">
+          <a data-route="controle"><svg class="ic"><use href="#i-check"/></svg>Contrôles</a>
+          <a data-route="entrainement"><svg class="ic"><use href="#i-target"/></svg>Exercices</a>
+          <a data-route="examens"><svg class="ic"><use href="#i-award"/></svg>Bac et concours</a>
+          <a data-route="annales"><svg class="ic"><use href="#i-chart"/></svg>Annales</a>
+        </div>
+      </div>
+      <div class="groupe-nav" data-groupe="outils">
+        <button type="button" class="titre-nav" aria-expanded="true">Outils<svg class="ic chev"><use href="#i-down"/></svg></button>
+        <div class="liens-nav">
+          <a data-route="planning"><svg class="ic"><use href="#i-cal"/></svg>Planning</a>
+          <a data-route="notes"><svg class="ic"><use href="#i-note"/></svg>Mes notes</a>
+          <a data-route="formulaires"><svg class="ic"><use href="#i-sigma"/></svg>Formulaires</a>
+          <a data-route="glossaire"><svg class="ic"><use href="#i-book"/></svg>Glossaire</a>
+          <a data-route="methode"><svg class="ic"><use href="#i-bulb"/></svg>Bien apprendre</a>
+          <a data-route="cahier"><svg class="ic"><use href="#i-pen"/></svg>Cahier</a>
+          <a data-route="digipad"><svg class="ic"><use href="#i-pin"/></svg>Digipad</a>
+          <a data-route="ia"><svg class="ic"><use href="#i-key"/></svg>Clé IA</a>
+        </div>
+      </div>
+      <div class="sep"></div>
       <a data-route="reglages"><svg class="ic"><use href="#i-sliders"/></svg>Réglages</a>
-      <a data-route="soutenir"><svg class="ic"><use href="#i-heart"/></svg>Soutenir Révisio</a>
+      <a data-route="soutenir" class="nav-soutien"><svg class="ic"><use href="#i-heart"/></svg>Soutenir Relya</a>
     </nav>
     <div class="side-bottom">
       <div id="mini-pomo" title="Ouvrir le minuteur"><span><svg class="ic"><use href="#i-clock"/></svg> <span id="mini-pomo-lbl">Travail</span></span><b id="mini-pomo-t">25:00</b></div>

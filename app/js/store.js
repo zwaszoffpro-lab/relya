@@ -133,7 +133,7 @@ REV.Comptes = (() => {
       if (confiance) {
         let p = nettoie(i.pseudo).replace(/[^A-Za-z0-9_.-]/g, '').slice(0, 17).padEnd(3, '0'); const base = p; let k = 1;
         while (liste().some((c) => (c.pseudo || '').toLowerCase() === p.toLowerCase())) p = base + k++;
-        i = { ...i, pseudo: p, prenom: valider.nom(i.prenom, 'x') ? 'Élève' : i.prenom, nomFamille: valider.nom(i.nomFamille, 'x') ? 'Révisio' : i.nomFamille };
+        i = { ...i, pseudo: p, prenom: valider.nom(i.prenom, 'x') ? 'Élève' : i.prenom, nomFamille: valider.nom(i.nomFamille, 'x') ? 'Relya' : i.nomFamille };
         if (valider.email(i.email) || !i.mdp) throw new Error('Compte en ligne illisible.');
       } else { const err = this.verifierInfos(i); if (err) throw new Error(err); }
       const id = 'c' + Date.now().toString(36) + [...crypto.getRandomValues(new Uint8Array(4))].map((x) => x.toString(36)).join('').slice(0, 6);
@@ -202,7 +202,7 @@ REV.Comptes = (() => {
     },
     /* import : il faut le mot de passe du compte d'origine ; le code est vérifié avant toute écriture */
     async importerCode(code, mdp) {
-      code = String(code || '').replace(/\s+/g, ''); const gz = code.startsWith('RVZ1'); if (!gz && !code.startsWith('RVT1')) throw new Error('Ce n\'est pas un code de transfert Révisio.');
+      code = String(code || '').replace(/\s+/g, ''); const gz = code.startsWith('RVZ1'); if (!gz && !code.startsWith('RVT1')) throw new Error('Ce n\'est pas un code de transfert Relya.');
       if (code.length > 60e6) throw new Error('Code trop long.');
       let obj;
       try {
@@ -308,7 +308,7 @@ REV.Store = (() => {
       return n;
     },
     exporter() { return JSON.stringify(data, null, 2); },
-    importer(txt) { const o = JSON.parse(txt, sansProto); if (!o || typeof o !== 'object' || Array.isArray(o) || !('progres' in o || 'profil' in o)) throw new Error('Ce fichier n\'est pas une sauvegarde Révisio.'); const cle = data.reglages.iaKey; data = assainir(o); if (!data.reglages.iaKey) data.reglages.iaKey = cle; save(); },
+    importer(txt) { const o = JSON.parse(txt, sansProto); if (!o || typeof o !== 'object' || Array.isArray(o) || !('progres' in o || 'profil' in o)) throw new Error('Ce fichier n\'est pas une sauvegarde Relya.'); const cle = data.reglages.iaKey; data = assainir(o); if (!data.reglages.iaKey) data.reglages.iaKey = cle; save(); },
     reset() { data = defaults(); save(); },
   };
 })();
