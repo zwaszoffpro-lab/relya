@@ -236,9 +236,10 @@
     else if (!r.maj) S.histo({ type, titre, note: r.note, sur: 20 });
     majProfilMini();
   };
-  function lancerControle({ titre, chapitres, n, duree, zone }) {
+  function lancerControle({ titre, chapitres, n, duree, zone, feuille }) {
     const qs = REV.Quiz.chapitres(chapitres, n);
     if (!qs.length) return U.toast('Pas assez de questions intégrées : utilise le mode IA.');
+    if (feuille) return REV.Copie.lancer(main, { titre, questions: qs, duree, onFin: enregistrer('controle', titre) });
     const el = zone || main;
     REV.Quiz.lancer(el, { titre, sections: [{ pts: 20, questions: qs }], mode: 'controle', duree, onFin: enregistrer('controle', titre) });
     el.scrollIntoView({ behavior: 'smooth' });
@@ -253,13 +254,14 @@
           <label>Questions <input type="number" id="nq" value="10" min="3" max="40" style="width:70px"></label>
           <label>Durée (min) <input type="number" id="dur" value="15" min="0" max="240" style="width:70px"></label>
           <label class="chk"><input type="checkbox" id="manus" ${S.d.reglages.manuscrit ? 'checked' : ''}>Répondre sur feuille à carreaux (tablette graphique)</label></div>
+        <div class="row" style="margin-top:8px"><label class="chk"><input type="checkbox" id="feuille" ${S.d.reglages.ctrlFeuille ? 'checked' : ''}><span><b>Format papier</b> : sujet sur une feuille à part et copie à remplir (cases, lignes ou écriture à la main)</span></label></div>
         ${nivs.map((n) => `<h3>${esc(nomNiv(n))}</h3><div class="chk-grid">${REV.chapitres(m, n).map((c) => `<label class="chk"><input type="checkbox" class="cc" value="${c.id}" ${n === nivs[0] ? 'checked' : ''}>${esc(c.t)}</label>`).join('')}</div>`).join('')}
         <div class="row" style="margin-top:16px"><button class="btn" id="go">Lancer le contrôle</button></div>`;
       $('#sel-m').onchange = (e) => { m = e.target.value; rendu(); };
       $('#go').onclick = () => {
         const ids = $$('.cc:checked').map((c) => c.value); if (!ids.length) return U.toast('Coche au moins un chapitre');
-        const chs = ids.map((id) => REV.trouverChap(id).c); S.d.reglages.manuscrit = $('#manus').checked; S.save();
-        lancerControle({ titre: `Contrôle — ${nomMat(m)}`, chapitres: chs, n: +$('#nq').value || 10, duree: (+$('#dur').value || 0) * 60 });
+        const chs = ids.map((id) => REV.trouverChap(id).c); S.d.reglages.manuscrit = $('#manus').checked; S.d.reglages.ctrlFeuille = $('#feuille').checked; S.save();
+        lancerControle({ titre: `Contrôle — ${nomMat(m)}`, chapitres: chs, n: +$('#nq').value || 10, duree: (+$('#dur').value || 0) * 60, feuille: $('#feuille').checked });
       };
     };
     if (!m) { main.innerHTML = '<p>Configure ton profil.</p>'; return; }
@@ -462,18 +464,19 @@
   function ecranIA() {
     const r = S.d.reglages; const p = S.d.profil;
     main.innerHTML = `<h1>Mode IA (facultatif)</h1>
-      <p class="sub">Avec une clé API Claude, Relya peut générer des QCM inédits sur <b>n'importe quel chapitre de n'importe quelle matière</b>, rédiger des fiches détaillées, corriger tes rédactions (dissertation, commentaire, exercice rédigé…) et classer automatiquement les exercices des annales.</p>
+      <p class="sub">Avec une clé API Claude <b>ou ChatGPT</b>, Relya peut générer des QCM inédits sur <b>n'importe quel chapitre de n'importe quelle matière</b>, rédiger des fiches détaillées, corriger tes rédactions et tes copies manuscrites, <b>analyser la photo d'un texte</b>, évaluer tes oraux et classer automatiquement les exercices des annales.</p>
       <div class="card"><h3>Clé API</h3>
-        <p class="note">La clé est enregistrée uniquement dans ce navigateur et envoyée seulement à api.anthropic.com. L'usage est facturé sur ton compte Anthropic. Si tu ne veux pas de clé, tout le reste de l'appli fonctionne sans.</p>
-        <div class="row"><input type="password" id="k" value="${esc(r.iaKey)}" placeholder="sk-ant-…" style="flex:1"><select id="mdl">${['claude-opus-5-5', 'claude-sonnet-5-5', 'claude-haiku-5-5'].map((x) => `<option ${x === r.iaModel ? 'selected' : ''}>${x}</option>`).join('')}</select><button class="btn" id="save">Enregistrer</button><button class="btn ghost" id="del">Effacer</button></div>
-        <p class="note">Modèle par défaut : Claude Opus 5.5 (le plus fiable pour des corrections exactes). Sonnet et Haiku sont moins chers.</p></div>
+        <p class="note">Colle une clé Claude (« sk-ant-… », console.anthropic.com) ou ChatGPT (« sk-… », platform.openai.com) : Relya reconnaît le fournisseur tout seul. La clé est enregistrée uniquement dans ce navigateur et envoyée seulement à api.anthropic.com ou api.openai.com. L'usage est facturé sur ton compte. Si tu ne veux pas de clé, tout le reste de l'appli fonctionne sans.</p>${r.iaKey ? `<p class="note">Fournisseur actuel : <b>${REV.IA.nomFournisseur()}</b>.</p>` : ''}
+        <div class="row"><input type="password" id="k" value="${esc(r.iaKey)}" placeholder="sk-ant-… ou sk-…" style="flex:1"><select id="mdl">${['claude-opus-5-5', 'claude-sonnet-5-5', 'claude-haiku-5-5'].map((x) => `<option ${x === r.iaModel ? 'selected' : ''}>${x}</option>`).join('')}</select><button class="btn" id="save">Enregistrer</button><button class="btn ghost" id="del">Effacer</button></div>
+        <p class="note">Modèle Claude par défaut : Claude Opus 5.5 (le plus fiable pour des corrections exactes). Sonnet et Haiku sont moins chers.</p>
+        <div class="row"><label>Modèle ChatGPT <input id="mdl-gpt" value="${esc(r.iaModelGpt || 'gpt-4o-mini')}" style="width:180px"></label><span class="note">Il doit savoir lire les images (ex. gpt-4o-mini). S'il n'existe plus, mets le nom indiqué sur platform.openai.com.</span></div></div>
       <div class="card" style="margin-top:14px"><h3>QCM sur un sujet libre</h3>
         <div class="row"><input id="q-mat" placeholder="Matière" value="${esc(nomMat(REV.matieresDuProfil(p)[0] || 'maths'))}"><input id="q-chap" placeholder="Chapitre / notion (ex : la guerre froide, les intégrales, le droit des contrats)" style="flex:1"><input type="number" id="q-n" value="8" min="3" max="20" style="width:70px"><button class="btn" id="q-go">Générer</button></div></div>
       <div class="card" style="margin-top:14px"><h3>Correction de copie</h3>
         <input id="c-cons" placeholder="Sujet / consigne" style="width:100%;margin-bottom:6px"><textarea id="c-copie" placeholder="Colle ta copie (dissertation, commentaire, exercice rédigé, réponse de cours…)"></textarea>
         <div class="row" style="margin-top:6px"><input id="c-mat" placeholder="Matière" value="${esc(nomMat(REV.matieresDuProfil(p)[0] || 'philo'))}"><button class="btn" id="c-go">Corriger</button></div><div id="c-res"></div></div>
       <div id="zone" style="margin-top:14px"></div>`;
-    $('#save').onclick = () => { r.iaKey = $('#k').value.trim(); r.iaModel = $('#mdl').value; S.save(); U.toast('Enregistré'); ecranIA(); };
+    $('#save').onclick = () => { r.iaKey = $('#k').value.trim(); r.iaModel = $('#mdl').value; const g = $('#mdl-gpt').value.trim(); if (/^[a-z0-9.:-]{3,60}$/.test(g)) r.iaModelGpt = g; S.save(); U.toast('Enregistré'); ecranIA(); };
     $('#del').onclick = () => { r.iaKey = ''; S.save(); ecranIA(); };
     $('#q-go').onclick = async () => {
       const z = $('#zone'); z.innerHTML = '<div class="card">Génération…</div>';
@@ -558,6 +561,9 @@
       case 'mat': return ecranMatiere(a, b);
       case 'chap': return ecranChapitre(h.slice(5));
       case 'controle': return ecranControle();
+      case 'qcm': return REV.Qcm.ecran(main);
+      case 'oral': return REV.Oral.ecran(main, a);
+      case 'analyse': return REV.Analyse.ecran(main);
       case 'entrainement': return ecranEntrainement(a);
       case 'classe': return REV.Classe.ecran(main, parts.slice(1));
       case 'flashcards': return REV.Outils.ecranFlashcards(main, a);

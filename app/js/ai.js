@@ -1,13 +1,45 @@
-/* MODE IA (facultatif) : appel direct à l'API Claude depuis le navigateur avec TA clé API.
-   La clé reste dans ton navigateur (localStorage) et n'est envoyée qu'à api.anthropic.com.
-   Sert à : générer des QCM sur n'importe quel chapitre, corriger une rédaction, classer les exercices d'un sujet d'annales. */
+/* MODE IA (facultatif) : appel direct depuis le navigateur avec TA clé API, au choix :
+   - Claude (Anthropic) : clé « sk-ant-… », envoyée seulement à api.anthropic.com ;
+   - ChatGPT (OpenAI) : clé « sk-… », envoyée seulement à api.openai.com.
+   La clé reste dans ton navigateur (localStorage). Le fournisseur est déduit du début de la clé.
+   Sert à : générer des QCM, corriger une rédaction ou une copie manuscrite, analyser la photo d'un texte, évaluer un oral. */
 REV.IA = (() => {
   const URL_API = 'https://api.anthropic.com/v1/messages';
+  const URL_OPENAI = 'https://api.openai.com/v1/chat/completions';
   const dispo = () => !!REV.Store.d.reglages.iaKey;
+  const fournisseur = (cle) => (/^sk-ant-/.test(cle || REV.Store.d.reglages.iaKey) ? 'claude' : 'openai');
+  const nomFournisseur = () => (fournisseur() === 'claude' ? 'Claude' : 'ChatGPT');
+
+  /* contenu au format Claude (texte / image base64) → format OpenAI (texte / image_url) ; les blocs de réflexion sont ignorés */
+  const versOpenai = (content) => {
+    if (typeof content === 'string') return content;
+    return content.map((b) => {
+      if (b.type === 'text') return { type: 'text', text: b.text };
+      if (b.type === 'image' && b.source) return { type: 'image_url', image_url: { url: `data:${b.source.media_type};base64,${b.source.data}` } };
+      return null;
+    }).filter(Boolean);
+  };
+  async function appelOpenai({ system, messages, schema, maxTokens }) {
+    const r = REV.Store.d.reglages;
+    const body = {
+      model: r.iaModelGpt || 'gpt-4o-mini',
+      max_completion_tokens: Math.min(maxTokens, 16000),
+      messages: [{ role: 'system', content: system }, ...messages.map((m) => ({ role: m.role, content: versOpenai(m.content) }))],
+    };
+    if (schema) body.response_format = { type: 'json_schema', json_schema: { name: 'reponse', schema, strict: true } };
+    const res = await fetch(URL_OPENAI, { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + r.iaKey }, body: JSON.stringify(body) });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(((data.error && data.error.message) || `Erreur HTTP ${res.status}`) + (res.status === 404 ? ' (vérifie le nom du modèle ChatGPT dans « Clé IA »)' : ''));
+    const ch = (data.choices || [])[0] || {};
+    if (ch.message && ch.message.refusal) throw new Error('La demande a été refusée par le modèle. Reformule-la.');
+    if (ch.finish_reason === 'length') throw new Error('Réponse trop longue (coupée). Demande moins de contenu.');
+    return (ch.message && ch.message.content) || '';
+  }
 
   async function appel({ system, user, schema, maxTokens = 16000 }) {
     const r = REV.Store.d.reglages;
-    if (!r.iaKey) throw new Error('Aucune clé API : ajoute-la dans « Mode IA ».');
+    if (!r.iaKey) throw new Error('Aucune clé API : ajoute-la dans « Clé IA ».');
+    if (fournisseur() === 'openai') { const txt = await appelOpenai({ system, messages: [{ role: 'user', content: user }], schema, maxTokens }); return schema ? JSON.parse(txt) : txt; }
     const body = {
       model: r.iaModel || 'claude-opus-5-5',
       max_tokens: maxTokens,
@@ -37,10 +69,16 @@ REV.IA = (() => {
 
   /* Appel en streaming (Server-Sent Events) : le texte s'affiche au fur et à mesure.
      Renvoie les blocs de contenu COMPLETS de la réponse (y compris les blocs de réflexion et leur signature),
-     à renvoyer tels quels dans l'historique de la conversation. */
+     à renvoyer tels quels dans l'historique de la conversation. Avec ChatGPT : réponse d'un seul bloc (sans streaming). */
   async function stream({ system, messages, maxTokens = 16000, onText, signal }) {
     const r = REV.Store.d.reglages;
     if (!r.iaKey) throw new Error('Aucune clé API : ajoute-la dans « Clé IA ».');
+    if (fournisseur() === 'openai') {
+      if (signal && signal.aborted) throw new DOMException('Annulé', 'AbortError');
+      const texte = await appelOpenai({ system, messages, maxTokens });
+      if (onText) onText(texte);
+      return { blocs: [{ type: 'text', text: texte }], texte, stop: 'end_turn' };
+    }
     const res = await fetch(URL_API, {
       method: 'POST', signal,
       headers: { 'content-type': 'application/json', 'x-api-key': r.iaKey, 'anthropic-version': '2026-10-21', 'anthropic-beta': 'server-side-fallback-2026-07-01', 'anthropic-dangerous-direct-browser-access': 'true' },
@@ -145,10 +183,77 @@ Lis la feuille, puis évalue-la comme un correcteur d'examen : score entre 0 et 
     return out;
   }
 
+  /* analyse littéraire d'un texte (photo et/ou texte tapé) : synthèse structurée pour le commentaire ou l'oral */
+  const schemaAnalyse = {
+    type: 'object', additionalProperties: false,
+    required: ['transcription', 'presentation', 'genre_forme', 'themes', 'procedes', 'problematique', 'mouvements', 'synthese', 'ouverture', 'questions_jury'],
+    properties: {
+      transcription: { type: 'string' }, presentation: { type: 'string' }, genre_forme: { type: 'string' },
+      themes: { type: 'array', items: { type: 'string' } },
+      procedes: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['procede', 'citation', 'effet'], properties: { procede: { type: 'string' }, citation: { type: 'string' }, effet: { type: 'string' } } } },
+      problematique: { type: 'string' },
+      mouvements: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['titre', 'lignes', 'analyse'], properties: { titre: { type: 'string' }, lignes: { type: 'string' }, analyse: { type: 'string' } } } },
+      synthese: { type: 'string' }, ouverture: { type: 'string' },
+      questions_jury: { type: 'array', items: { type: 'string' } },
+    },
+  };
+  async function analyseTexte({ image, texte, infos, niveau }) {
+    const contenu = [];
+    if (image) contenu.push({ type: 'image', source: { type: 'base64', media_type: image.split(';')[0].slice(5), data: image.split(',')[1] } });
+    contenu.push({ type: 'text', text: `${image ? 'La photo ci-jointe montre un texte littéraire (manuel, photocopie ou livre). Lis-le attentivement.' : 'Voici un texte littéraire.'}
+${texte ? `Texte tapé par l'élève (prioritaire s'il y a une photo floue) :\n"""${texte.slice(0, 12000)}"""` : ''}
+${infos ? `Informations données par l'élève : ${infos}` : ''}
+Niveau : ${niveau || 'lycée (bac de français)'}.
+
+Fais une synthèse d'analyse utile pour un commentaire ou une explication linéaire du bac de français :
+- transcription : le texte recopié fidèlement (vers par vers si c'est un poème), numérote les vers ou les lignes toutes les 5 ;
+- presentation : auteur, œuvre, date, mouvement littéraire et contexte, situation du passage (si tu n'es pas sûr, dis-le au lieu d'inventer) ;
+- genre_forme : genre, forme (ex. sonnet en alexandrins, rimes…), registre(s), énonciation ;
+- themes : 3 à 6 thèmes ;
+- procedes : 6 à 12 procédés précis, chacun avec une citation exacte et son effet ;
+- problematique : un projet de lecture sous forme de question ;
+- mouvements : les mouvements du texte (explication linéaire) avec les lignes ou vers concernés et l'analyse ;
+- synthese : une synthèse rédigée de 15 à 25 lignes, claire et réutilisable ;
+- ouverture : un rapprochement avec une autre œuvre ;
+- questions_jury : 4 questions qu'un examinateur pourrait poser à l'oral.
+N'invente jamais de citation : cite uniquement ce qui est dans le texte.` });
+    return appel({ system: SYS, schema: schemaAnalyse, maxTokens: 12000, user: contenu });
+  }
+
+  /* évaluation d'un oral à partir de la transcription automatique (micro) */
+  async function evaluerOral({ epreuve, sujet, transcription, duree, mots }) {
+    const schema = { type: 'object', additionalProperties: false, required: ['note', 'points_forts', 'a_ameliorer', 'conseils', 'questions'],
+      properties: { note: { type: 'number' }, points_forts: { type: 'array', items: { type: 'string' } }, a_ameliorer: { type: 'array', items: { type: 'string' } }, conseils: { type: 'array', items: { type: 'string' } }, questions: { type: 'array', items: { type: 'string' } } } };
+    const out = await appel({ system: SYS, schema, maxTokens: 6000,
+      user: `Tu es examinateur pour l'épreuve suivante : ${epreuve}.
+Sujet / texte / question préparée : """${(sujet || '').slice(0, 6000)}"""
+Voici la transcription automatique de l'oral de l'élève (elle peut contenir des erreurs de reconnaissance vocale ; n'en tiens pas compte pour l'orthographe) :
+"""${(transcription || '').slice(0, 15000)}"""
+Durée : ${Math.round(duree / 60)} min ; environ ${mots} mots.
+Évalue comme à l'examen : note sur 20, points forts, points à améliorer (précis), 3 conseils concrets, et 3 questions que tu poserais ensuite.` });
+    out.note = Math.max(0, Math.min(20, Number(out.note) || 0));
+    return out;
+  }
+
+  /* correction d'une copie entière (feuille manuscrite + réponses tapées) */
+  async function corrigerCopie({ questions, image }) {
+    const schema = { type: 'object', additionalProperties: false, required: ['resultats', 'commentaire'],
+      properties: { resultats: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['score', 'lu', 'remarque'], properties: { score: { type: 'number' }, lu: { type: 'string' }, remarque: { type: 'string' } } } }, commentaire: { type: 'string' } } };
+    const out = await appel({ system: SYS, schema, maxTokens: 8000, user: [
+      { type: 'image', source: { type: 'base64', media_type: 'image/png', data: image.split(',')[1] } },
+      { type: 'text', text: `Voici la copie manuscrite d'un élève pour un contrôle de ${questions.length} questions. Les réponses sont repérées par leur numéro (1, 2, 3…).
+${questions.map((q, i) => `Question ${i + 1} : ${q.enonce}\nRéponse attendue : ${q.attendu}`).join('\n\n')}
+
+Pour CHAQUE question, dans l'ordre (un résultat par question, même si elle n'est pas traitée) : score entre 0 et 1, « lu » = ce que tu lis comme réponse de l'élève (vide si rien), « remarque » = une phrase de correction. Puis un commentaire général de 2 à 3 phrases.` },
+    ] });
+    out.resultats = questions.map((_, i) => { const x = out.resultats[i] || { score: 0, lu: '', remarque: 'Non lue.' }; return { ...x, score: Math.max(0, Math.min(1, Number(x.score) || 0)) }; });
+    return out;
+  }
+
   async function fiche({ matiere, niveau, chapitre }) {
     return appel({ system: SYS, maxTokens: 6000,
       user: `Rédige une fiche de révision complète mais concise pour : ${matiere}, ${niveau}, chapitre « ${chapitre} ». Structure : définitions et propriétés clés, méthodes types (étapes), erreurs fréquentes, un exemple corrigé, 3 questions d'auto-évaluation avec réponses. Texte simple avec titres en MAJUSCULES et puces « • ».` });
   }
 
-  return { dispo, appel, stream, genererQcm, corriger, corrigerManuscrit, classerSujet, fiche };
+  return { dispo, fournisseur, nomFournisseur, appel, stream, genererQcm, corriger, corrigerManuscrit, classerSujet, fiche, analyseTexte, evaluerOral, corrigerCopie };
 })();

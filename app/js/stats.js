@@ -7,7 +7,7 @@ REV.Stats = (() => {
   const ID = 'revisio.stats.id', NON = 'revisio.stats.non', DERNIER = 'revisio.stats.envoi';
   const url = () => (typeof C.stats === 'string' && /^https:\/\/[^\s"'<>]+$/.test(C.stats) ? C.stats : '');
   const refuse = () => localStorage.getItem(NON) === '1';
-  const actif = () => !!url() && !refuse() && !REV.restreint && navigator.onLine !== false;
+  const actif = () => !!url() && !refuse() && !REV.restreint && navigator.onLine !== false && !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname); // jamais depuis un aperçu local
   const plateforme = () => {
     if (location.protocol === 'app:') return 'windows';
     if (location.hostname === 'appassets.local') return 'android';

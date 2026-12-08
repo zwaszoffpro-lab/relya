@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' data: blob:; connect-src 'self' https://*.supabase.co https://api.anthropic.com https://relya-app.pages.dev; frame-src https:; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' data: blob:; connect-src 'self' https://*.supabase.co https://api.anthropic.com https://api.openai.com https://relya-app.pages.dev; frame-src https:; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F7F5EF">
@@ -76,13 +76,16 @@
       <a data-route="flashcards"><svg class="ic"><use href="#i-cards"/></svg>Flashcards</a>
       <a data-route="erreurs"><svg class="ic"><use href="#i-alert"/></svg>Carnet d'erreurs</a>
       <a data-route="classe"><svg class="ic"><use href="#i-board"/></svg>Cours particulier</a>
+      <a data-route="analyse"><svg class="ic"><use href="#i-search"/></svg>Analyser un texte</a>
       <a data-route="suivi"><svg class="ic"><use href="#i-map"/></svg>Où j'en suis</a>
       <a data-route="jeux"><svg class="ic"><use href="#i-game"/></svg>Mini-jeux</a>
       <a data-route="objectifs"><svg class="ic"><use href="#i-trophy"/></svg>Objectifs</a>
       <div class="groupe-nav" data-groupe="evaluer">
         <button type="button" class="titre-nav" aria-expanded="true">S'évaluer<svg class="ic chev"><use href="#i-down"/></svg></button>
         <div class="liens-nav">
+          <a data-route="qcm"><svg class="ic"><use href="#i-cards"/></svg>QCM simples</a>
           <a data-route="controle"><svg class="ic"><use href="#i-check"/></svg>Contrôles</a>
+          <a data-route="oral"><svg class="ic"><use href="#i-mic"/></svg>Entraînement oral</a>
           <a data-route="entrainement"><svg class="ic"><use href="#i-target"/></svg>Exercices</a>
           <a data-route="examens"><svg class="ic"><use href="#i-award"/></svg>Bac et concours</a>
           <a data-route="annales"><svg class="ic"><use href="#i-chart"/></svg>Annales</a>
@@ -168,6 +171,10 @@
 <script src="js/outils3.js"></script>
 <script src="js/data/sujets_bac.js"></script>
 <script src="js/apprendre.js"></script>
+<script src="js/analyse.js"></script>
+<script src="js/oral.js"></script>
+<script src="js/qcm.js"></script>
+<script src="js/copie.js"></script>
 <script src="js/parcours.js"></script>
 <script src="js/jeux.js"></script>
 <script src="js/jeux2.js"></script>

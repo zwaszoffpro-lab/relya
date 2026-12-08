@@ -234,7 +234,7 @@ REV.Store = (() => {
     historique: [], // {date, type, titre, note, sur}
     pads: [],     // {nom, url}
     annalesPerso: [], // {examen, annee, lieu, exos:[[themes]]}
-    reglages: { theme: 'auto', iaKey: '', iaModel: 'claude-opus-5-5', objectif: 20 },
+    reglages: { theme: 'auto', iaKey: '', iaModel: 'claude-opus-5-5', iaModelGpt: 'gpt-4o-mini', objectif: 20 },
     jours: [],    // dates de révision (série)
     srs: {},      // flashcards : id -> {e, i, n, due}
     nouvellesJour: {}, // date -> nouvelles cartes vues
@@ -252,6 +252,8 @@ REV.Store = (() => {
     records: {},   // jeu -> meilleur score
     xp: 0,         // points d'expérience
     badges: [],    // badges obtenus
+    oral: {},      // entraînement à l'oral : questions du Grand oral, textes, historique
+    analyses: [],  // analyses de textes enregistrées {date, titre, a}
   });
   /* lecture prudente : les données peuvent venir d'un fichier importé ou d'un code de transfert (donc d'un inconnu).
      On refuse les clés dangereuses (__proto__…), on remet les bons types et on ne garde que des liens https. */
@@ -266,6 +268,7 @@ REV.Store = (() => {
     if (!['auto', 'light', 'dark'].includes(d.reglages.theme)) d.reglages.theme = 'auto';
     if (typeof d.reglages.iaModel !== 'string' || !/^[a-z0-9.-]{3,60}$/.test(d.reglages.iaModel)) d.reglages.iaModel = defaults().reglages.iaModel;
     if (typeof d.reglages.iaKey !== 'string') d.reglages.iaKey = '';
+    if (typeof d.reglages.iaModelGpt !== 'string' || !/^[a-z0-9.:-]{3,60}$/.test(d.reglages.iaModelGpt)) d.reglages.iaModelGpt = defaults().reglages.iaModelGpt;
     d.reglages.objectif = Math.max(1, Math.min(500, +d.reglages.objectif || 20));
     d.pads = d.pads.filter((x) => x && typeof x.url === 'string' && /^https:\/\/[^\s"'<>]+$/i.test(x.url)).map((x) => ({ nom: String(x.nom || 'Pad').slice(0, 80), url: x.url }));
     d.xp = Math.max(0, +d.xp || 0);
