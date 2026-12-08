@@ -74,4 +74,108 @@
     const rep = ESI[v] ? ESI[v][p] : v.slice(0, -2) + TERM[ES[v]][p];
     return { type: 'texte', q: `Espagnol : conjugue « ${v} » au présent avec « ${PES[p]} ».`, a: [rep, rep.normalize('NFD').replace(/[̀-ͯ]/g, '')], sol: ESI[v] ? `« ${v} » est irrégulier : ${ESI[v].join(', ')}.` : `Verbe en -${ES[v]} : radical « ${v.slice(0, -2)}- » + ${TERM[ES[v]].join(', ')}. Réponse : ${rep}.` };
   });
+
+  /* ---------- Présent italien ---------- */
+  const PIT = ['io', 'tu', 'lui / lei', 'noi', 'voi', 'loro'];
+  const TIT = { are: ['o', 'i', 'a', 'iamo', 'ate', 'ano'], ere: ['o', 'i', 'e', 'iamo', 'ete', 'ono'], ire: ['o', 'i', 'e', 'iamo', 'ite', 'ono'],
+    isc: ['isco', 'isci', 'isce', 'iamo', 'ite', 'iscono'] };
+  const ITR = { parlare: 'are', abitare: 'are', lavorare: 'are', cantare: 'are', guardare: 'are', ascoltare: 'are', credere: 'ere', vedere: 'ere',
+    scrivere: 'ere', leggere: 'ere', prendere: 'ere', vendere: 'ere', dormire: 'ire', partire: 'ire', aprire: 'ire', sentire: 'ire',
+    finire: 'isc', capire: 'isc', preferire: 'isc', pulire: 'isc' };
+  const ITI = {
+    essere: ['sono', 'sei', 'è', 'siamo', 'siete', 'sono'], avere: ['ho', 'hai', 'ha', 'abbiamo', 'avete', 'hanno'],
+    andare: ['vado', 'vai', 'va', 'andiamo', 'andate', 'vanno'], fare: ['faccio', 'fai', 'fa', 'facciamo', 'fate', 'fanno'],
+    stare: ['sto', 'stai', 'sta', 'stiamo', 'state', 'stanno'], venire: ['vengo', 'vieni', 'viene', 'veniamo', 'venite', 'vengono'],
+    volere: ['voglio', 'vuoi', 'vuole', 'vogliamo', 'volete', 'vogliono'], potere: ['posso', 'puoi', 'può', 'possiamo', 'potete', 'possono'],
+    dovere: ['devo', 'devi', 'deve', 'dobbiamo', 'dovete', 'devono'], dire: ['dico', 'dici', 'dice', 'diciamo', 'dite', 'dicono'],
+    uscire: ['esco', 'esci', 'esce', 'usciamo', 'uscite', 'escono'], bere: ['bevo', 'bevi', 'beve', 'beviamo', 'bevete', 'bevono'],
+  };
+  const sansAccent = (x) => x.normalize('NFD').replace(/[̀-ͯ]/g, '');
+  add('presente_it', 'Présent italien', '2nde-1re', () => {
+    const v = pick([...Object.keys(ITR), ...Object.keys(ITI)]); const p = Math.floor(Math.random() * 6);
+    const g = ITR[v]; const rep = ITI[v] ? ITI[v][p] : v.slice(0, -3) + TIT[g][p];
+    const expl = ITI[v] ? `« ${v} » est irrégulier : ${ITI[v].join(', ')}.`
+      : g === 'isc' ? `Verbe en -ire du type « finire » : on ajoute -isc- sauf avec noi et voi : ${TIT.isc.map((e) => v.slice(0, -3) + e).join(', ')}.`
+        : `Verbe en -${g} : radical « ${v.slice(0, -3)}- » + ${TIT[g].join(', ')}.`;
+    return { type: 'texte', q: `Italien : conjugue « ${v} » au présent avec « ${PIT[p]} ».\nÉcris seulement la forme verbale.`, a: [...new Set([rep, sansAccent(rep)])], sol: `${PIT[p].split(' ')[0]} ${rep}\n${expl}` };
+  });
+
+  /* ---------- Présent allemand ---------- */
+  const PDE = ['ich', 'du', 'er / sie / es', 'wir', 'ihr', 'sie / Sie'];
+  const DEF = ['machen', 'spielen', 'wohnen', 'lernen', 'kaufen', 'hören', 'sagen', 'fragen', 'kochen', 'suchen'];
+  const DEI = {
+    arbeiten: ['arbeite', 'arbeitest', 'arbeitet', 'arbeiten', 'arbeitet', 'arbeiten'],
+    fahren: ['fahre', 'fährst', 'fährt', 'fahren', 'fahrt', 'fahren'], schlafen: ['schlafe', 'schläfst', 'schläft', 'schlafen', 'schlaft', 'schlafen'],
+    sprechen: ['spreche', 'sprichst', 'spricht', 'sprechen', 'sprecht', 'sprechen'], sehen: ['sehe', 'siehst', 'sieht', 'sehen', 'seht', 'sehen'],
+    lesen: ['lese', 'liest', 'liest', 'lesen', 'lest', 'lesen'], essen: ['esse', 'isst', 'isst', 'essen', 'esst', 'essen'],
+    geben: ['gebe', 'gibst', 'gibt', 'geben', 'gebt', 'geben'], nehmen: ['nehme', 'nimmst', 'nimmt', 'nehmen', 'nehmt', 'nehmen'],
+    sein: ['bin', 'bist', 'ist', 'sind', 'seid', 'sind'], haben: ['habe', 'hast', 'hat', 'haben', 'habt', 'haben'],
+    werden: ['werde', 'wirst', 'wird', 'werden', 'werdet', 'werden'], wissen: ['weiß', 'weißt', 'weiß', 'wissen', 'wisst', 'wissen'],
+  };
+  const ascii = (x) => x.replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss');
+  add('praesens_de', 'Présent allemand', '2nde-1re', () => {
+    const v = pick([...DEF, ...Object.keys(DEI)]); const p = Math.floor(Math.random() * 6);
+    const formes = DEI[v] || ['e', 'st', 't', 'en', 't', 'en'].map((e) => v.slice(0, -2) + e);
+    const rep = formes[p];
+    const expl = DEI[v] ? `« ${v} » : ${formes.join(', ')}.${['fahren', 'schlafen', 'sprechen', 'sehen', 'lesen', 'essen', 'geben', 'nehmen'].includes(v) ? ' Verbe fort : la voyelle change avec du et er/sie/es.' : ''}`
+      : `Verbe faible : radical « ${v.slice(0, -2)}- » + e, st, t, en, t, en.`;
+    return { type: 'texte', q: `Allemand : conjugue « ${v} » au présent avec « ${PDE[p]} ».\nÉcris seulement la forme verbale.`, a: [...new Set([rep, ascii(rep)])], sol: `${PDE[p].split(' ')[0]} ${rep}\n${expl}` };
+  });
+
+  /* ---------- Vocabulaire (QCM) : [français, langue étrangère] ---------- */
+  REV.VOCAB = {
+    en: [['réussir, accomplir', 'to achieve'], ['en fait', 'actually'], ['finalement, à la longue', 'eventually'], ['la bibliothèque', 'library'],
+      ['la librairie', 'bookshop'], ['raisonnable', 'sensible'], ['sensible, émotif', 'sensitive'], ['faire semblant', 'to pretend'],
+      ["l'environnement", 'environment'], ['le gouvernement', 'government'], ['le chômage', 'unemployment'], ['la croissance', 'growth'],
+      ['les inégalités', 'inequality'], ['le réchauffement climatique', 'global warming'], ['un défi', 'a challenge'], ["s'inquiéter", 'to worry'],
+      ['emprunter', 'to borrow'], ['prêter', 'to lend'], ['se souvenir', 'to remember'], ['rappeler (quelque chose à quelqu\'un)', 'to remind'],
+      ['le quartier', 'neighbourhood'], ['un voisin', 'a neighbour'], ['un emploi', 'a job'], ['un salaire', 'a salary'],
+      ['le permis de conduire', 'driving licence'], ['une compétence', 'a skill'], ['un sondage', 'a survey'], ['la vie privée', 'privacy'],
+      ['un réseau social', 'a social network'], ['un écran', 'a screen'], ["la liberté d'expression", 'freedom of speech'], ['les droits civiques', 'civil rights'],
+      ["l'esclavage", 'slavery'], ['un réfugié', 'a refugee'], ['une élection', 'an election'], ['la santé', 'health'],
+      ['la recherche (scientifique)', 'research'], ['une découverte', 'a discovery'], ['cher, coûteux', 'expensive'], ['bon marché', 'cheap'],
+      ['donc, par conséquent', 'therefore'], ['tandis que', 'whereas'], ['bien que', 'although'], ['de plus', 'moreover'], ['cependant', 'however'],
+      ['les loisirs', 'leisure'], ['un ordinateur', 'a computer'], ['une entreprise', 'a company'], ['le pouvoir', 'power'], ['la paix', 'peace']],
+    es: [['la maison', 'la casa'], ['la famille', 'la familia'], ['le travail', 'el trabajo'], ['la ville', 'la ciudad'], ['le village', 'el pueblo'],
+      ['les vacances', 'las vacaciones'], ['la plage', 'la playa'], ["l'école", 'la escuela'], ['un ami', 'un amigo'], ['les parents', 'los padres'],
+      ['le frère', 'el hermano'], ['la nourriture, le repas', 'la comida'], ['le petit déjeuner', 'el desayuno'], ["aujourd'hui", 'hoy'], ['demain', 'mañana'],
+      ['hier', 'ayer'], ['toujours', 'siempre'], ['jamais', 'nunca'], ['beaucoup', 'mucho'], ['peu', 'poco'], ['vivre', 'vivir'], ['apprendre', 'aprender'],
+      ['chercher', 'buscar'], ['trouver', 'encontrar'], ['acheter', 'comprar'], ['vendre', 'vender'], ['attendre, espérer', 'esperar'], ['se lever', 'levantarse'],
+      ['le chômage', 'el paro'], ["l'emploi", 'el empleo'], ['le pouvoir', 'el poder'], ['la loi', 'la ley'], ['le citoyen', 'el ciudadano'],
+      ['la frontière', 'la frontera'], ["l'émigration", 'la emigración'], ['la mémoire', 'la memoria'], ['la guerre', 'la guerra'], ['la paix', 'la paz'],
+      ['la liberté', 'la libertad'], ['le monde', 'el mundo'], ['la terre', 'la tierra'], ['le droit', 'el derecho'], ['un défi', 'un reto'],
+      ["l'avenir", 'el futuro'], ['la santé', 'la salud'], ["l'entreprise", 'la empresa'], ['le quartier', 'el barrio'], ['la rue', 'la calle'],
+      ['rouge', 'rojo'], ['la fête', 'la fiesta']],
+    it: [['la maison', 'la casa'], ['la famille', 'la famiglia'], ['le travail', 'il lavoro'], ['la ville', 'la città'], ["l'école", 'la scuola'],
+      ['un ami', 'un amico'], ['les parents (père et mère)', 'i genitori'], ['les proches, la famille élargie', 'i parenti'], ['le frère', 'il fratello'],
+      ['la sœur', 'la sorella'], ['la chambre', 'la camera'], ['le beurre', 'il burro'], ['la voiture', 'la macchina'], ['la ferme (exploitation agricole)', 'la fattoria'],
+      ['la signature', 'la firma'], ['chaud', 'caldo'], ['froid', 'freddo'], ['monter', 'salire'], ['descendre', 'scendere'], ['arrêter', 'fermare'],
+      ['fermer', 'chiudere'], ["aujourd'hui", 'oggi'], ['demain', 'domani'], ['hier', 'ieri'], ['toujours', 'sempre'], ['jamais', 'mai'], ['beaucoup', 'molto'],
+      ['peu', 'poco'], ['manger', 'mangiare'], ['boire', 'bere'], ['acheter', 'comprare'], ['chercher', 'cercare'], ['trouver', 'trovare'],
+      ['comprendre', 'capire'], ['le petit déjeuner', 'la colazione'], ['le dîner', 'la cena'], ['la gare', 'la stazione'], ['la rue', 'la strada'],
+      ['le chômage', 'la disoccupazione'], ['la liberté', 'la libertà'], ['le pouvoir', 'il potere'], ['la guerre', 'la guerra'], ['la paix', 'la pace'],
+      ['le monde', 'il mondo'], ["l'avenir", 'il futuro'], ['la santé', 'la salute'], ['la loi', 'la legge'], ["l'entreprise", "l'azienda"],
+      ['le pays', 'il paese'], ['la fête', 'la festa']],
+    de: [['la maison', 'das Haus'], ['la famille', 'die Familie'], ['le travail', 'die Arbeit'], ['la ville', 'die Stadt'], ["l'école", 'die Schule'],
+      ['un ami', 'der Freund'], ['les parents', 'die Eltern'], ['le frère', 'der Bruder'], ['la sœur', 'die Schwester'], ["l'enfant", 'das Kind'],
+      ['le livre', 'das Buch'], ['la voiture', 'das Auto'], ['la gare', 'der Bahnhof'], ['la rue', 'die Straße'], ["aujourd'hui", 'heute'], ['demain', 'morgen'],
+      ['hier', 'gestern'], ['toujours', 'immer'], ['jamais', 'nie'], ['beaucoup', 'viel'], ['peu', 'wenig'], ['manger', 'essen'], ['boire', 'trinken'],
+      ['dormir', 'schlafen'], ['acheter', 'kaufen'], ['chercher', 'suchen'], ['trouver', 'finden'], ['comprendre', 'verstehen'], ['apprendre', 'lernen'],
+      ['travailler', 'arbeiten'], ['le petit déjeuner', 'das Frühstück'], ['le pays', 'das Land'], ['le monde', 'die Welt'], ['la liberté', 'die Freiheit'],
+      ['la paix', 'der Frieden'], ['la guerre', 'der Krieg'], ['le pouvoir', 'die Macht'], ['la frontière', 'die Grenze'], ['le mur', 'die Mauer'],
+      ["l'avenir", 'die Zukunft'], ['la santé', 'die Gesundheit'], ["l'environnement", 'die Umwelt'], ["l'entreprise", 'das Unternehmen'],
+      ['le chômage', 'die Arbeitslosigkeit'], ['le citoyen', 'der Bürger'], ['la société', 'die Gesellschaft'], ['le souvenir', 'die Erinnerung'],
+      ['grand', 'groß'], ['petit', 'klein'], ['heureux', 'glücklich']],
+  };
+  const LANGUES = { en: 'anglais', es: 'espagnol', it: 'italien', de: 'allemand' };
+  const melange = (t) => { for (let i = t.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [t[i], t[j]] = [t[j], t[i]]; } return t; };
+  for (const [code, nomL] of Object.entries(LANGUES)) {
+    add('vocab_' + code, 'Vocabulaire ' + nomL, '2nde-Tle', () => {
+      const L = REV.VOCAB[code]; const i = Math.floor(Math.random() * L.length); const versL = Math.random() < 0.6;
+      const d = versL ? 1 : 0;
+      const choix = melange([L[i], ...melange(L.filter((_, k) => k !== i)).slice(0, 3)]).map((e) => e[d]);
+      return { type: 'choix', q: versL ? `Comment dit-on « ${L[i][0]} » en ${nomL} ?` : `Que veut dire « ${L[i][1]} » (${nomL}) ?`, choix, bonne: choix.indexOf(L[i][d]),
+        sol: `${L[i][1]} = ${L[i][0]}` };
+    });
+  }
 })();
